@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { useDocumentStore } from "@/stores/document-store";
 import { Button } from "@/components/ui/button";
+import { track } from "@/lib/analytics";
 import { autofitResume, checkAuthentication } from "@/lib/api";
 import { toPayload } from "@/lib/resume-data";
 import {
@@ -171,6 +172,7 @@ export function PdfPreview() {
   // TEMP: auth gate disabled — download directly. Restore the
   // checkAuthentication()/googleLoginUrl() flow to re-enable.
   const handleDownloadClick = async () => {
+    track("resume_downloaded");
     handleDownload();
   };
 
