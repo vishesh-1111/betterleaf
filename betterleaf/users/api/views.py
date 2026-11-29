@@ -40,4 +40,16 @@ def auth_status(request):
     the ``csrftoken`` cookie so the SPA can echo it back on unsafe methods.
     """
     get_token(request)
-    return Response({"authenticated": request.user.is_authenticated})
+    if not request.user.is_authenticated:
+        return Response({"authenticated": False})
+
+    return Response(
+        {
+            "authenticated": True,
+            # The browser uses this stable primary key as its PostHog distinct id.
+            "user_id": str(request.user.pk),
+            # These are person properties, never event properties.
+            "email": request.user.email,
+            "name": request.user.name or None,
+        },
+    )

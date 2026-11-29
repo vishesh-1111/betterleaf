@@ -35,4 +35,9 @@ def test_auth_status_authenticated(user: User, api_rf: APIRequestFactory):
     response = auth_status(request)
 
     assert response.status_code == status.HTTP_200_OK
-    assert response.data == {"authenticated": True}
+    assert response.data == {
+        "authenticated": True,
+        "user_id": str(user.pk),
+        "email": user.email,
+        "name": user.name or None,
+    }
