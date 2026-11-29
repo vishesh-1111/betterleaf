@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { LaTeXLine } from "@/components/latex-line";
 import { UploadDialog } from "@/components/upload-dialog";
 import { usePdfUpload } from "@/hooks/use-pdf-upload";
+import { track } from "@/lib/analytics";
 import "@/styles/landing.css";
 
 /** How long the "ready" state shows before we open the workspace. */
@@ -172,6 +173,7 @@ export function LandingPage() {
   useEffect(() => () => window.clearTimeout(navTimer.current), []);
 
   const openPicker = useCallback(() => {
+    track("upload_clicked");
     if (isBusy) return;
     inputRef.current?.click();
   }, [isBusy]);
