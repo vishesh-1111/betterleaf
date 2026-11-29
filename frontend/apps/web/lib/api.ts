@@ -1,3 +1,4 @@
+import posthog from "posthog-js";
 import type { ResumeData } from "@/lib/resume-data";
 import type { ProjectFile } from "@/stores/document-store";
 
@@ -67,10 +68,28 @@ function getCsrfToken(): string | undefined {
   return match?.slice("csrftoken=".length);
 }
 
+/** The browser's PostHog id, so backend AI events join this visitor's history.
+ * Empty when PostHog isn't configured. */
+function analyticsHeaders(): Record<string, string> {
+  if (
+    !process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN ||
+    !process.env.NEXT_PUBLIC_POSTHOG_HOST
+  ) {
+    return {};
+  }
+  try {
+    const id = posthog.get_distinct_id();
+    return id ? { "X-POSTHOG-DISTINCT-ID": id } : {};
+  } catch {
+    return {};
+  }
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const method = init?.method?.toUpperCase();
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
+    ...analyticsHeaders(),
     ...((init?.headers as Record<string, string>) ?? {}),
   };
   if (method && UNSAFE_METHODS[method]) {
@@ -253,7 +272,7 @@ export async function startPdfUpload(
   file: File,
   signal?: AbortSignal,
 ): Promise<UploadTaskDto> {
-  const headers: Record<string, string> = {};
+  const headers: Record<string, string> = { ...analyticsHeaders() };
   const csrf = getCsrfToken();
   if (csrf) headers["X-CSRFToken"] = csrf;
 
