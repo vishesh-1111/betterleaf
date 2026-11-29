@@ -6,6 +6,7 @@ import {
   patchResume,
   type MasterResumeDto,
 } from "@/lib/api";
+import { track } from "@/lib/analytics";
 import {
   hasResumeData,
   normalizeResumeData,
@@ -135,6 +136,7 @@ async function saveDraft(id: string) {
       structured_data: toPayload(file.draft),
     });
     if (draftSaveSeq[id] !== seq) return; // a newer save is on its way
+    track("resume_edited", { source: "form" });
     const stillEditing = Boolean(pendingDraftSave[id]);
     patchFile(id, {
       content: resume.main_tex,
@@ -165,6 +167,7 @@ function scheduleSave(file: ProjectFile) {
     const content = current.content ?? "";
     if (current.resumeId) {
       void patchResume(current.resumeId, { main_tex: content }).then(() => {
+        track("resume_edited", { source: "latex" });
         patchFile(current.id, { savedTex: content });
       });
     } else {
