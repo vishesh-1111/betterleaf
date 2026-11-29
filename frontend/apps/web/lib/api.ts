@@ -180,22 +180,28 @@ export async function autofitResume(
 
 export interface AuthStatus {
   authenticated: boolean;
+  /** Stable Django user primary key, available only for authenticated sessions. */
+  user_id?: string;
+  /** PostHog person properties, never event properties. */
+  email?: string;
+  name?: string | null;
+}
+
+/** Read the session identity Django makes available to the browser. */
+export async function getAuthenticationStatus(): Promise<AuthStatus | null> {
+  const res = await fetch(apiUrl("users/auth-status/"), {
+    credentials: "include",
+  });
+  if (!res.ok) return null;
+  return (await res.json()) as AuthStatus;
 }
 
 /** Check whether the current session is authenticated with Django.
 
  * Always resolves to a boolean; the endpoint returns 200 for both states. */
 export async function checkAuthentication(): Promise<boolean> {
-  const res = await fetch(apiUrl("users/auth-status/"), {
-    credentials: "include",
-  });
-  if (!res.ok) {
-    // Network or server error: treat as unauthenticated so the user is
-    // safely sent through the login flow rather than blocked.
-    return false;
-  }
-  const data = (await res.json()) as AuthStatus;
-  return data.authenticated === true;
+  const data = await getAuthenticationStatus();
+  return data?.authenticated === true;
 }
 
 /** Absolute URL that starts the Django Google OAuth flow. The backend redirects
