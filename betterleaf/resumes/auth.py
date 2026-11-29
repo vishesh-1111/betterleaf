@@ -86,6 +86,24 @@ def create_guest_workspace() -> tuple[Workspace, str]:
     return workspace, raw
 
 
+ANALYTICS_ID_HEADER = "X-POSTHOG-DISTINCT-ID"
+_MAX_ANALYTICS_ID_LENGTH = 200
+
+
+def record_analytics_id(workspace: Workspace, request) -> None:
+    """Remember the browser's PostHog distinct id on the workspace.
+
+    Background tasks have no request, so this is how they learn who an event
+    belongs to. Writes only when the id changed.
+    """
+    raw = request.headers.get(ANALYTICS_ID_HEADER, "").strip()
+    if not raw or len(raw) > _MAX_ANALYTICS_ID_LENGTH:
+        return
+    if raw != workspace.posthog_analytics_id:
+        workspace.posthog_analytics_id = raw
+        workspace.save(update_fields=["posthog_analytics_id"])
+
+
 def resolve_workspace(request) -> Workspace | None:
     """Who is this request? The signed-in user's workspace, else the guest
     workspace named by the cookie, else ``None``. Never creates a guest

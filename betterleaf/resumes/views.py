@@ -19,6 +19,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from betterleaf.resumes.auth import get_or_create_workspace
+from betterleaf.resumes.auth import record_analytics_id
 from betterleaf.resumes.auth import set_workspace_cookie
 from betterleaf.resumes.catalog import TEMPLATE_CATALOG
 from betterleaf.resumes.models import Compilation
@@ -94,6 +95,7 @@ class UploadPdfView(CsrfCookieAPIView):
         upload = serializer.validated_data["file"]
 
         workspace, new_guest_token = get_or_create_workspace(request)
+        record_analytics_id(workspace, request)
         task = parse_and_create_master.delay(
             workspace_id=str(workspace.id),
             file_b64=base64.b64encode(upload.read()).decode("utf-8"),

@@ -18,6 +18,9 @@ class Workspace(models.Model):
         max_length=64, null=True, blank=True, unique=True,
     )
     expires_at = models.DateTimeField(null=True, blank=True)
+    # The browser's PostHog distinct id, sent in ``X-POSTHOG-DISTINCT-ID``. Lets
+    # background tasks (no request) attribute events to the right person.
+    posthog_analytics_id = models.CharField(max_length=200, blank=True, default="")
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self) -> str:

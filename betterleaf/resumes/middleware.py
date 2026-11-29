@@ -1,3 +1,4 @@
+from betterleaf.resumes.auth import record_analytics_id
 from betterleaf.resumes.auth import resolve_workspace
 
 API_PREFIX = "/api/"
@@ -22,6 +23,8 @@ class WorkspaceMiddleware:
     def __call__(self, request):
         if request.path.startswith(API_PREFIX):
             request.workspace = resolve_workspace(request)
+            if request.workspace is not None:
+                record_analytics_id(request.workspace, request)
         else:
             request.workspace = None
         return self.get_response(request)

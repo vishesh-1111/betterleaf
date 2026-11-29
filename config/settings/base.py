@@ -5,6 +5,7 @@ import ssl
 from pathlib import Path
 
 import environ
+from corsheaders.defaults import default_headers
 
 BASE_DIR = Path(__file__).resolve(strict=True).parent.parent.parent
 # betterleaf/
@@ -383,6 +384,8 @@ CORS_ALLOWED_ORIGINS = [
     *([FRONTEND_URL] if FRONTEND_URL.startswith("https://") else []),
 ]
 CORS_ALLOW_CREDENTIALS = True
+# The SPA sends its PostHog distinct id so backend AI events join its history.
+CORS_ALLOW_HEADERS = (*default_headers, "x-posthog-distinct-id")
 
 # The SPA POSTs cross-origin (frontend origin -> backend origin), so Django's
 # csrf middleware must trust the frontend's Origin header. SessionAuthentication
