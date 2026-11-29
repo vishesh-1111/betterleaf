@@ -3,8 +3,10 @@ from __future__ import annotations
 import typing
 
 from allauth.account.signals import user_logged_in
+from allauth.account.signals import user_signed_up
 from django.dispatch import receiver
 
+from betterleaf import analytics
 from betterleaf.resumes.auth import GUEST_COOKIE_NAME
 from betterleaf.resumes.auth import claim_guest_workspace
 from betterleaf.resumes.auth import get_guest_workspace
@@ -27,3 +29,11 @@ def claim_anonymous_workspace(
     guest = get_guest_workspace(request.COOKIES.get(GUEST_COOKIE_NAME))
     if guest is not None:
         claim_guest_workspace(guest, user)
+
+
+@receiver(user_signed_up)
+def track_signup(sender: object, request: HttpRequest, user: object, **kwargs: typing.Any) -> None:
+    """Count a new account. Sent under the user's id, which the browser later
+    adopts via ``posthog.identify``, linking it to the guest's earlier history.
+    """
+    analytics.capture(str(user.pk), "user_signed_up")
