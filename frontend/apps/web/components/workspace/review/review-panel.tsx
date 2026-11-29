@@ -13,6 +13,7 @@ import {
   trackTailorRequest,
   useTailorStore,
 } from "@/stores/tailor-store";
+import { track } from "@/lib/analytics";
 import { hasResumeData } from "@/lib/resume-data";
 import { JobDescription, MatchedDetails, Scores } from "./report";
 import { GapQuestions } from "./gap-questions";
@@ -53,6 +54,7 @@ function JobForm({
     setError(null);
     try {
       await startTailor(fileId, text);
+      track("tailoring_requested");
       setText("");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong");
