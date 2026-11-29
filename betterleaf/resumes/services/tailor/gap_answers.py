@@ -119,7 +119,7 @@ def draft_proposals(
                 "\n\nYour previous answer had these problems; fix them and return "
                 "the full JSON again:\n- " + "\n- ".join(errors)
             )
-        raw = post_deepseek_chat(system, message, max_tokens=_MAX_TOKENS)
+        raw = post_deepseek_chat(system, message, max_tokens=_MAX_TOKENS, span_name="draft_gap_proposals")
         try:
             drafted = GapProposals.model_validate(raw)
         except ValidationError as exc:

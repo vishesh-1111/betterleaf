@@ -4,7 +4,8 @@ from celery import shared_task
 from celery.exceptions import SoftTimeLimitExceeded
 from django.db import transaction
 
-from betterleaf.resumes.models import MasterResume, Resume, TailorRequest
+from betterleaf import analytics
+from betterleaf.resumes.models import MasterResume, Resume, TailorRequest, Workspace
 from betterleaf.resumes.services.compiler import LatexCompileError
 from betterleaf.resumes.services.fit import fit_resume
 from betterleaf.resumes.services.latex import render_resume
@@ -69,7 +70,8 @@ def parse_and_create_master(self, workspace_id: str, file_b64: str, filename: st
 
     try:
         file_bytes = base64.b64decode(file_b64)
-        structured_data = parse_resume_upload(file_bytes, filename)
+        with analytics.ai_context(Workspace.objects.get(pk=workspace_id)):
+            structured_data = parse_resume_upload(file_bytes, filename)
 
         master = MasterResume.objects.create(
             workspace_id=workspace_id,
@@ -116,45 +118,48 @@ def analyse_job(self, request_id: str) -> None:
     Marks the request ``ready`` on success or ``failed`` with a plain message.
     Only network trouble is retried (at most ``TAILOR_MAX_RETRIES`` times).
     """
-    tailor = TailorRequest.objects.select_related("master_resume").get(pk=request_id)
+    tailor = TailorRequest.objects.select_related("master_resume", "workspace").get(
+        pk=request_id,
+    )
     master = tailor.master_resume
-    try:
-        master_data = add_missing_ids(master.structured_data)
-        if master_data != master.structured_data:
-            master.structured_data = master_data
-            master.save(update_fields=["structured_data", "updated_at"])
+    with analytics.ai_context(tailor.workspace):
+        try:
+            master_data = add_missing_ids(master.structured_data)
+            if master_data != master.structured_data:
+                master.structured_data = master_data
+                master.save(update_fields=["structured_data", "updated_at"])
 
-        analysis = analyse_job_fit(
-            tailor.job_text, master_data, handled_gaps=tailor.handled_gaps,
-        )
-        resume_data = build_tailored_resume_data(master_data, analysis.selection)
-
-        with transaction.atomic():
-            resume = Resume.objects.create(
-                workspace_id=tailor.workspace_id,
-                master_resume=master,
-                title=f"{master.title} (tailored)",
-                template="jakes",
-                main_tex=render_fitted(resume_data),
-                structured_data=resume_data,
+            analysis = analyse_job_fit(
+                tailor.job_text, master_data, handled_gaps=tailor.handled_gaps,
             )
-            tailor.resume = resume
-            tailor.result = analysis.model_dump(exclude={"selection"})
-            tailor.status = TailorRequest.Status.READY
-            # Follow-ups on the same job are free; only the first request counts.
-            tailor.counted = tailor.kind == TailorRequest.Kind.INITIAL
-            tailor.save()
-    except LLMUnavailableError as exc:
-        if self.request.retries < TAILOR_MAX_RETRIES:
-            raise self.retry(exc=exc, countdown=5, max_retries=TAILOR_MAX_RETRIES)
-        _mark_tailor_failed(tailor, TAILOR_FAILURE_MESSAGES["unavailable"])
-    except TailoringError as exc:
-        _mark_tailor_failed(tailor, str(exc))
-    except SoftTimeLimitExceeded:
-        _mark_tailor_failed(tailor, TAILOR_FAILURE_MESSAGES["timeout"])
-    except Exception:
-        logger.exception("Tailoring failed for request %s", request_id)
-        _mark_tailor_failed(tailor, TAILOR_FAILURE_MESSAGES["unexpected"])
+            resume_data = build_tailored_resume_data(master_data, analysis.selection)
+
+            with transaction.atomic():
+                resume = Resume.objects.create(
+                    workspace_id=tailor.workspace_id,
+                    master_resume=master,
+                    title=f"{master.title} (tailored)",
+                    template="jakes",
+                    main_tex=render_fitted(resume_data),
+                    structured_data=resume_data,
+                )
+                tailor.resume = resume
+                tailor.result = analysis.model_dump(exclude={"selection"})
+                tailor.status = TailorRequest.Status.READY
+                # Follow-ups on the same job are free; only the first request counts.
+                tailor.counted = tailor.kind == TailorRequest.Kind.INITIAL
+                tailor.save()
+        except LLMUnavailableError as exc:
+            if self.request.retries < TAILOR_MAX_RETRIES:
+                raise self.retry(exc=exc, countdown=5, max_retries=TAILOR_MAX_RETRIES)
+            _mark_tailor_failed(tailor, TAILOR_FAILURE_MESSAGES["unavailable"])
+        except TailoringError as exc:
+            _mark_tailor_failed(tailor, str(exc))
+        except SoftTimeLimitExceeded:
+            _mark_tailor_failed(tailor, TAILOR_FAILURE_MESSAGES["timeout"])
+        except Exception:
+            logger.exception("Tailoring failed for request %s", request_id)
+            _mark_tailor_failed(tailor, TAILOR_FAILURE_MESSAGES["unexpected"])
 
 
 def _finish_drafting(tailor: TailorRequest, proposals: list, error: str = "") -> None:
@@ -173,23 +178,26 @@ def draft_gap_proposals(self, request_id: str) -> None:
     or with an ``error`` the user can read before answering again. Only
     network trouble is retried (at most ``TAILOR_MAX_RETRIES`` times).
     """
-    tailor = TailorRequest.objects.select_related("master_resume").get(pk=request_id)
-    try:
-        proposals = draft_proposals(
-            tailor.job_text,
-            tailor.result.get("requirements", []),
-            tailor.answers,
-            tailor.master_resume.structured_data,
-        )
-        _finish_drafting(tailor, proposals)
-    except LLMUnavailableError as exc:
-        if self.request.retries < TAILOR_MAX_RETRIES:
-            raise self.retry(exc=exc, countdown=5, max_retries=TAILOR_MAX_RETRIES)
-        _finish_drafting(tailor, [], TAILOR_FAILURE_MESSAGES["unavailable"])
-    except GapAnswerError as exc:
-        _finish_drafting(tailor, [], str(exc))
-    except SoftTimeLimitExceeded:
-        _finish_drafting(tailor, [], TAILOR_FAILURE_MESSAGES["timeout"])
-    except Exception:
-        logger.exception("Drafting proposals failed for request %s", request_id)
-        _finish_drafting(tailor, [], TAILOR_FAILURE_MESSAGES["unexpected"])
+    tailor = TailorRequest.objects.select_related("master_resume", "workspace").get(
+        pk=request_id,
+    )
+    with analytics.ai_context(tailor.workspace):
+        try:
+            proposals = draft_proposals(
+                tailor.job_text,
+                tailor.result.get("requirements", []),
+                tailor.answers,
+                tailor.master_resume.structured_data,
+            )
+            _finish_drafting(tailor, proposals)
+        except LLMUnavailableError as exc:
+            if self.request.retries < TAILOR_MAX_RETRIES:
+                raise self.retry(exc=exc, countdown=5, max_retries=TAILOR_MAX_RETRIES)
+            _finish_drafting(tailor, [], TAILOR_FAILURE_MESSAGES["unavailable"])
+        except GapAnswerError as exc:
+            _finish_drafting(tailor, [], str(exc))
+        except SoftTimeLimitExceeded:
+            _finish_drafting(tailor, [], TAILOR_FAILURE_MESSAGES["timeout"])
+        except Exception:
+            logger.exception("Drafting proposals failed for request %s", request_id)
+            _finish_drafting(tailor, [], TAILOR_FAILURE_MESSAGES["unexpected"])

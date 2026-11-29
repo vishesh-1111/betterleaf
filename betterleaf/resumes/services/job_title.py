@@ -18,6 +18,7 @@ def summarise_job_title(job_text: str) -> str:
         load_prompt("job_title"),
         job_text[:_MAX_INPUT_CHARS],
         max_tokens=_MAX_TOKENS,
+        span_name="summarise_job_title",
     )
     title = raw.get("title")
     if not isinstance(title, str) or not title.strip():

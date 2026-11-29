@@ -18,6 +18,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from betterleaf import analytics
 from betterleaf.resumes.auth import get_or_create_workspace
 from betterleaf.resumes.auth import record_analytics_id
 from betterleaf.resumes.auth import set_workspace_cookie
@@ -250,7 +251,8 @@ class JobTitleView(APIView):
         body = JobTitleRequestSerializer(data=request.data)
         body.is_valid(raise_exception=True)
         try:
-            title = summarise_job_title(body.validated_data["job_text"])
+            with analytics.ai_context(request.workspace):
+                title = summarise_job_title(body.validated_data["job_text"])
         except LLMUnavailableError:
             return Response(
                 {"detail": "Title service unavailable."},

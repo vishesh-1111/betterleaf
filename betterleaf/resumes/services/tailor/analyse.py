@@ -160,7 +160,7 @@ def analyse_job_fit(
                 "\n\nYour previous answer had these problems; fix them and return "
                 "the full JSON again:\n- " + "\n- ".join(errors)
             )
-        raw = post_deepseek_chat(system, message, max_tokens=_MAX_TOKENS)
+        raw = post_deepseek_chat(system, message, max_tokens=_MAX_TOKENS, span_name="analyse_job_fit")
         try:
             analysis = TailoringAnalysis.model_validate(raw)
         except ValidationError as exc:
