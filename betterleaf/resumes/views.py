@@ -51,6 +51,8 @@ from betterleaf.resumes.services.tailor.gap_answers import handled_gaps_after
 from betterleaf.resumes.services.tailor.gap_answers import validate_answers
 from betterleaf.resumes.services.tailor.master_update import MasterUpdateError
 from betterleaf.resumes.services.tailor.master_update import apply_proposals
+from betterleaf.resumes.throttles import LLM_THROTTLES
+from betterleaf.resumes.throttles import TITLE_THROTTLES
 from betterleaf.resumes.tasks import analyse_job
 from betterleaf.resumes.tasks import draft_gap_proposals
 from betterleaf.resumes.tasks import parse_and_create_master
@@ -86,6 +88,7 @@ class UserStatusView(CsrfCookieAPIView):
 
 class UploadPdfView(CsrfCookieAPIView):
     permission_classes = [AllowAny]
+    throttle_classes = LLM_THROTTLES
     parser_classes = [MultiPartParser]
 
     def post(self, request):
@@ -246,6 +249,7 @@ class JobTitleView(APIView):
     """
 
     permission_classes = [HasWorkspace]
+    throttle_classes = TITLE_THROTTLES
 
     def post(self, request):
         body = JobTitleRequestSerializer(data=request.data)
@@ -393,6 +397,12 @@ class TailorRequestViewSet(
 
     def get_queryset(self):
         return TailorRequest.objects.filter(workspace=self.request.workspace)
+
+    def get_throttles(self):
+        # Only the actions that queue LLM work; polling stays unthrottled.
+        if self.action in {"create", "answers", "confirm"}:
+            return [cls() for cls in LLM_THROTTLES]
+        return []
 
     def create(self, request, *args, **kwargs):
         body = TailorRequestCreateSerializer(data=request.data)

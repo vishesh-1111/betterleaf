@@ -374,6 +374,18 @@ REST_FRAMEWORK = {
     ),
     "DEFAULT_PERMISSION_CLASSES": ("rest_framework.permissions.IsAuthenticated",),
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    # Per-tier limits on LLM-backed endpoints (see resumes/throttles.py).
+    "DEFAULT_THROTTLE_RATES": {
+        "llm_user": env("LLM_RATE_USER", default="40/day"),
+        "llm_guest": env("LLM_RATE_GUEST", default="10/day"),
+        "llm_anon": env("LLM_RATE_ANON", default="5/day"),
+        "title_user": env("TITLE_RATE_USER", default="120/day"),
+        "title_guest": env("TITLE_RATE_GUEST", default="30/day"),
+        "title_anon": env("TITLE_RATE_ANON", default="15/day"),
+    },
+    # Proxies in front of Django, so the client IP is read from the right
+    # X-Forwarded-For entry. None trusts the whole header, which is spoofable.
+    "NUM_PROXIES": env.int("NUM_PROXIES", default=None),
 }
 
 # django-cors-headers - https://github.com/adamchainz/django-cors-headers#setup
