@@ -2,6 +2,7 @@
 import logging
 
 import sentry_sdk
+from django.core.exceptions import ImproperlyConfigured
 from sentry_sdk.integrations.celery import CeleryIntegration
 from sentry_sdk.integrations.django import DjangoIntegration
 from sentry_sdk.integrations.logging import LoggingIntegration
@@ -20,6 +21,15 @@ from .base import env
 SECRET_KEY = env("DJANGO_SECRET_KEY")
 # https://docs.djangoproject.com/en/dev/ref/settings/#allowed-hosts
 ALLOWED_HOSTS = env.list("DJANGO_ALLOWED_HOSTS", default=["example.com"])
+
+# POSTHOG
+# ------------------------------------------------------------------------------
+# Required in production: refuse to start rather than silently lose analytics.
+# Reading without a default raises ImproperlyConfigured when it is unset.
+POSTHOG_PROJECT_TOKEN = env("POSTHOG_PROJECT_TOKEN")
+if not POSTHOG_PROJECT_TOKEN.startswith("phc_"):
+    msg = "POSTHOG_PROJECT_TOKEN must be a PostHog project token (starts with 'phc_')."
+    raise ImproperlyConfigured(msg)
 
 # DATABASES
 # ------------------------------------------------------------------------------

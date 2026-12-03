@@ -1,5 +1,9 @@
-"""Server-side PostHog events. Safe by design: does nothing when no token is
-configured, and an analytics failure never breaks a request."""
+"""Server-side PostHog events.
+
+An analytics failure never breaks a request, but it is never silent either:
+a missing token is logged as an error, and so is every batch PostHog rejects
+(wrong token or host, network trouble, oversized events).
+"""
 
 import contextvars
 import logging
@@ -11,14 +15,38 @@ from django.conf import settings
 logger = logging.getLogger(__name__)
 
 _client = None
+_warned_missing_token = False
+
+
+def _on_upload_error(error: Exception, batch: list) -> None:
+    """Called by the SDK's background thread when a batch can't be delivered."""
+    logger.error(
+        "PostHog rejected %d event(s): %s. Check POSTHOG_PROJECT_TOKEN and "
+        "POSTHOG_HOST (%s).",
+        len(batch),
+        error,
+        settings.POSTHOG_HOST,
+    )
 
 
 def _get_client():
-    global _client  # noqa: PLW0603
-    if _client is None and settings.POSTHOG_PROJECT_TOKEN:
+    global _client, _warned_missing_token  # noqa: PLW0603
+    if _client is None:
+        if not settings.POSTHOG_PROJECT_TOKEN:
+            if not _warned_missing_token:
+                _warned_missing_token = True
+                logger.error(
+                    "POSTHOG_PROJECT_TOKEN is not set: analytics events are being "
+                    "dropped.",
+                )
+            return None
         from posthog import Posthog
 
-        _client = Posthog(settings.POSTHOG_PROJECT_TOKEN, host=settings.POSTHOG_HOST)
+        _client = Posthog(
+            settings.POSTHOG_PROJECT_TOKEN,
+            host=settings.POSTHOG_HOST,
+            on_error=_on_upload_error,
+        )
     return _client
 
 
