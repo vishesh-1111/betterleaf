@@ -3,6 +3,16 @@ import type { NextRequest } from "next/server";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "";
 
+/** Backend wait budget; past this we fail open rather than stall the page. */
+const STATUS_TIMEOUT_MS = 800;
+
+/**
+ * Cookies that can make a visitor authenticated or give them a workspace:
+ * Django's session (`__Secure-` prefixed in production) and the anonymous
+ * workspace token. Without any of them the answer is always "brand-new guest".
+ */
+const CREDENTIAL_COOKIES = ["sessionid", "__Secure-sessionid", "bl_session"];
+
 interface UserStatus {
   authenticated: boolean;
   has_workspace: boolean;
@@ -24,6 +34,7 @@ async function getUserStatus(cookieHeader: string | null): Promise<UserStatus | 
       headers: cookieHeader ? { Cookie: cookieHeader } : undefined,
       // Forward the credentials the endpoint needs to resolve the workspace.
       cache: "no-store",
+      signal: AbortSignal.timeout(STATUS_TIMEOUT_MS),
     });
   } catch {
     // Network/backend failure: fail open — do not redirect, let the normal
@@ -41,6 +52,14 @@ export async function proxy(request: NextRequest) {
   // Only gate the two entry points the routing decision cares about.
   if (pathname !== "/" && pathname !== "/workspace") {
     return NextResponse.next();
+  }
+
+  // Fast path: no credential cookie means a brand-new guest, so the backend
+  // cannot say anything different. Skip the round trip entirely.
+  if (!CREDENTIAL_COOKIES.some((name) => request.cookies.has(name))) {
+    return pathname === "/workspace"
+      ? NextResponse.redirect(new URL("/", request.url))
+      : NextResponse.next();
   }
 
   const cookieHeader = request.headers.get("cookie");
