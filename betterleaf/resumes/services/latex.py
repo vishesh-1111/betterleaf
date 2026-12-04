@@ -442,13 +442,7 @@ def render_resume(
             raw = json.loads(data)
         else:
             raw = data or {}
-        if not isinstance(raw, dict):
-            model = ResumeData.model_validate(data)
-        else:
-            section_order = [k for k in raw if k in SECTION_KEYS and raw.get(k)]
-            if section_order:
-                raw = {**raw, "section_order": section_order}
-            model = ResumeData.model_validate(raw)
+        model = ResumeData.model_validate(raw if isinstance(raw, dict) else data)
 
     heading = _render_heading(model)
     body = _render_sections(model)
