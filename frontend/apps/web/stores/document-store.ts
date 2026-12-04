@@ -105,7 +105,7 @@ const AUTOSAVE_MS = 800;
 const pendingSave: Record<string, number> = {};
 const pendingDraftSave: Record<string, number> = {};
 const draftSaveSeq: Record<string, number> = {};
-const DRAFT_SAVE_MS = 600;
+const DRAFT_SAVE_MS = 1000;
 
 function patchFile(id: string, patch: Partial<ProjectFile>) {
   useDocumentStore.setState((s) => ({
