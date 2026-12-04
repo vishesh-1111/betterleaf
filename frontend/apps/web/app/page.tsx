@@ -31,8 +31,8 @@ export default function Home() {
   const year = new Date().getFullYear();
 
   return (
-    <UploadProvider>
     <div className="bl">
+    <UploadProvider>
       <header className="top">
         <div className="wrap nav">
           <a href="#top" className="logo" aria-label="Betterleaf home">
@@ -225,7 +225,7 @@ export default function Home() {
           </nav>
         </div>
       </footer>
-    </div>
     </UploadProvider>
+    </div>
   );
 }
