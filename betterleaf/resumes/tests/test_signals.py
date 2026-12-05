@@ -7,7 +7,7 @@ from allauth.account.signals import user_logged_in
 from django.http import HttpRequest
 from django.utils import timezone
 
-from betterleaf.resumes.auth import new_anonymous_token
+from betterleaf.resumes.auth import create_guest_workspace
 from betterleaf.resumes.models import Workspace
 from betterleaf.resumes.signals import claim_anonymous_workspace
 from betterleaf.users.tests.factories import UserFactory
@@ -19,9 +19,12 @@ def _request_with_cookie(raw: str) -> HttpRequest:
     return request
 
 
-def _guest_workspace(**kwargs) -> tuple[Workspace, str]:
-    raw, token_hash = new_anonymous_token()
-    return Workspace.objects.create(anonymous_token_hash=token_hash, **kwargs), raw
+def _guest_workspace(**expiry) -> tuple[Workspace, str]:
+    workspace, raw = create_guest_workspace("ph-guest")
+    if expiry:
+        Workspace.objects.filter(pk=workspace.pk).update(**expiry)
+        workspace.refresh_from_db()
+    return workspace, raw
 
 
 def test_claim_attaches_anonymous_workspace_to_user(db):
@@ -34,7 +37,6 @@ def test_claim_attaches_anonymous_workspace_to_user(db):
 
     workspace.refresh_from_db()
     assert workspace.user_id == user.id
-    assert workspace.anonymous_token_hash is None
     assert workspace.expires_at is None
 
 

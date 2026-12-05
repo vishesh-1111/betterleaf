@@ -59,19 +59,6 @@ def capture(distinct_id: str, event: str, properties: dict | None = None) -> Non
         logger.exception("PostHog capture failed for %s", event)
 
 
-def distinct_id_for(workspace) -> str:
-    """The PostHog person a workspace's events belong to.
-
-    A signed-in user is identified in the browser by their primary key. A guest
-    is the anonymous id the browser sent (``X-POSTHOG-DISTINCT-ID``), which
-    ``posthog.identify`` merges into the user on login. The workspace id is the
-    fallback when a guest never sent one.
-    """
-    if workspace.user_id is not None:
-        return str(workspace.user_id)
-    return workspace.posthog_analytics_id or str(workspace.id)
-
-
 # Who an LLM call is for, and which trace it belongs to. Set once around a task
 # or request so the transport doesn't need them threaded through every layer.
 _ai_context: contextvars.ContextVar[dict | None] = contextvars.ContextVar(
@@ -80,15 +67,15 @@ _ai_context: contextvars.ContextVar[dict | None] = contextvars.ContextVar(
 
 
 @contextmanager
-def ai_context(workspace, trace_id: str | None = None):
-    """Attribute LLM calls made inside the block to ``workspace``'s person.
+def ai_context(distinct_id: str | None, trace_id: str | None = None):
+    """Attribute LLM calls made inside the block to ``distinct_id``'s person.
 
     All calls in one block share a ``$ai_trace_id`` so retries and repeated
     attempts group into a single trace.
     """
     token = _ai_context.set(
         {
-            "distinct_id": distinct_id_for(workspace),
+            "distinct_id": distinct_id,
             "trace_id": trace_id or str(uuid.uuid4()),
         },
     )

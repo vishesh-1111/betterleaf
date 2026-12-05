@@ -20,7 +20,7 @@ from rest_framework.views import APIView
 
 from betterleaf import analytics
 from betterleaf.resumes.auth import get_or_create_workspace
-from betterleaf.resumes.auth import record_analytics_id
+from betterleaf.resumes.auth import read_guest_token
 from betterleaf.resumes.auth import set_workspace_cookie
 from betterleaf.resumes.catalog import TEMPLATE_CATALOG
 from betterleaf.resumes.models import Compilation
@@ -59,6 +59,13 @@ from betterleaf.resumes.tasks import parse_and_create_master
 
 # A job older than this that is still "running" is treated as stuck, not active.
 ACTIVE_TAILOR_WINDOW = timedelta(minutes=10)
+
+def _distinct_id(request, new_guest_token: str | None) -> str | None:
+    """The request's PostHog id; a first upload takes it from the new token."""
+    if new_guest_token is not None:
+        return read_guest_token(new_guest_token)[1]
+    return request.distinct_id
+
 
 class CsrfCookieAPIView(APIView):
     """Base for the SPA's session-bootstrap endpoints (reachable by guests).
@@ -99,9 +106,9 @@ class UploadPdfView(CsrfCookieAPIView):
         upload = serializer.validated_data["file"]
 
         workspace, new_guest_token = get_or_create_workspace(request)
-        record_analytics_id(workspace, request)
         task = parse_and_create_master.delay(
             workspace_id=str(workspace.id),
+            distinct_id=_distinct_id(request, new_guest_token),
             file_b64=base64.b64encode(upload.read()).decode("utf-8"),
             filename=upload.name,
         )
@@ -255,7 +262,7 @@ class JobTitleView(APIView):
         body = JobTitleRequestSerializer(data=request.data)
         body.is_valid(raise_exception=True)
         try:
-            with analytics.ai_context(request.workspace):
+            with analytics.ai_context(request.distinct_id):
                 title = summarise_job_title(body.validated_data["job_text"])
         except LLMUnavailableError:
             return Response(
@@ -421,7 +428,10 @@ class TailorRequestViewSet(
             master_resume=master,
             job_text=body.validated_data["job_text"],
         )
-        transaction.on_commit(lambda: analyse_job.delay(str(tailor.id)))
+        distinct_id = request.distinct_id
+        transaction.on_commit(
+            lambda: analyse_job.delay(str(tailor.id), distinct_id=distinct_id),
+        )
         return Response(
             {"id": str(tailor.id), "status": tailor.status},
             status=status.HTTP_202_ACCEPTED,
@@ -460,7 +470,10 @@ class TailorRequestViewSet(
         tailor.save(
             update_fields=["answers", "proposals", "error", "status", "updated_at"],
         )
-        transaction.on_commit(lambda: draft_gap_proposals.delay(str(tailor.id)))
+        distinct_id = request.distinct_id
+        transaction.on_commit(
+            lambda: draft_gap_proposals.delay(str(tailor.id), distinct_id=distinct_id),
+        )
         return Response(
             {"id": str(tailor.id), "status": tailor.status},
             status=status.HTTP_202_ACCEPTED,
@@ -523,7 +536,10 @@ class TailorRequestViewSet(
         except MasterUpdateError as exc:
             return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
 
-        transaction.on_commit(lambda: analyse_job.delay(str(followup.id)))
+        distinct_id = request.distinct_id
+        transaction.on_commit(
+            lambda: analyse_job.delay(str(followup.id), distinct_id=distinct_id),
+        )
         return Response(
             {"id": str(followup.id), "status": followup.status},
             status=status.HTTP_202_ACCEPTED,

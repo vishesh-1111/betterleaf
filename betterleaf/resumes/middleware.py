@@ -1,15 +1,14 @@
-from betterleaf.resumes.auth import record_analytics_id
-from betterleaf.resumes.auth import resolve_workspace
+from betterleaf.resumes.auth import resolve_identity
 
 API_PREFIX = "/api/"
 
 
 class WorkspaceMiddleware:
-    """Attach ``request.workspace`` to API requests.
+    """Attach ``request.workspace`` and ``request.distinct_id`` to API requests.
 
     The signed-in user's workspace, else the guest workspace named by the
-    ``bl_session`` cookie, else ``None``. It never creates a guest workspace;
-    the upload flow does that through ``get_or_create_workspace``.
+    ``bl_session`` cookie, else ``None``. ``distinct_id`` is the user's pk, else
+    the cookie's ``guest_id``.
 
     Must sit after ``AuthenticationMiddleware`` so ``request.user`` is set.
     Session login (allauth) is the only auth mechanism, so ``request.user`` is
@@ -22,9 +21,8 @@ class WorkspaceMiddleware:
 
     def __call__(self, request):
         if request.path.startswith(API_PREFIX):
-            request.workspace = resolve_workspace(request)
-            if request.workspace is not None:
-                record_analytics_id(request.workspace, request)
+            request.workspace, request.distinct_id = resolve_identity(request)
         else:
             request.workspace = None
+            request.distinct_id = None
         return self.get_response(request)

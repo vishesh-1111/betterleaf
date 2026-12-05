@@ -106,7 +106,7 @@ def test_answers_saved_and_drafting_queued(setup, django_capture_on_commit_callb
 
     assert resp.status_code == 202
     assert resp.json() == {"id": str(tailor.id), "status": "drafting"}
-    task.delay.assert_called_once_with(str(tailor.id))
+    task.delay.assert_called_once_with(str(tailor.id), distinct_id=mock.ANY)
     tailor.refresh_from_db()
     assert tailor.status == "drafting"
     assert tailor.answers[0]["text"] == "I deployed our Django apps on Kubernetes"
@@ -188,7 +188,7 @@ def test_confirm_updates_master_and_starts_followup(
 
     assert resp.status_code == 202
     child = TailorRequest.objects.get(pk=resp.json()["id"])
-    task.delay.assert_called_once_with(str(child.id))
+    task.delay.assert_called_once_with(str(child.id), distinct_id=mock.ANY)
     assert child.parent_id == tailor.id
     assert child.kind == "gap_followup"
     assert child.job_text == tailor.job_text

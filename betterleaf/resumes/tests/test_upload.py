@@ -8,6 +8,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.utils import timezone
 from rest_framework.test import APIClient
 
+from betterleaf.resumes.auth import read_token
 from betterleaf.resumes.models import Resume
 from betterleaf.resumes.models import Workspace
 from betterleaf.resumes.serializers import MAX_PDF_UPLOAD_BYTES
@@ -204,3 +205,44 @@ def test_workspace_for_authenticated_user(db):
     assert resp.status_code == 200
     assert resp.json()["anonymous"] is False
     assert resp.json()["workspace_id"] == str(Workspace.objects.get(user=user).id)
+
+
+def test_guest_upload_signs_posthog_id_into_cookie_and_task(db, queued_task):
+    client = APIClient()
+
+    resp = client.post(
+        "/api/upload-pdf/",
+        {"file": _pdf()},
+        format="multipart",
+        headers={"X-POSTHOG-DISTINCT-ID": "ph-guest"},
+    )
+
+    payload = read_token(resp.cookies["bl_session"].value)
+    assert payload["guest_id"] == "ph-guest"
+    assert payload["workspace_id"] == str(Workspace.objects.get().id)
+    assert queued_task.call_args.kwargs["distinct_id"] == "ph-guest"
+
+
+def test_later_guest_upload_ignores_a_changed_header(db, queued_task):
+    client = APIClient()
+    client.post(
+        "/api/upload-pdf/", {"file": _pdf()}, format="multipart",
+        headers={"X-POSTHOG-DISTINCT-ID": "ph-guest"},
+    )
+
+    client.post(
+        "/api/upload-pdf/", {"file": _pdf()}, format="multipart",
+        headers={"X-POSTHOG-DISTINCT-ID": "someone-else"},
+    )
+
+    assert queued_task.call_args.kwargs["distinct_id"] == "ph-guest"
+
+
+def test_authenticated_upload_uses_the_user_pk(db, queued_task):
+    user = UserFactory.create()
+    client = APIClient()
+    client.force_login(user)
+
+    _upload(client, _pdf())
+
+    assert queued_task.call_args.kwargs["distinct_id"] == str(user.pk)

@@ -5,7 +5,7 @@ from celery.exceptions import SoftTimeLimitExceeded
 from django.db import transaction
 
 from betterleaf import analytics
-from betterleaf.resumes.models import MasterResume, Resume, TailorRequest, Workspace
+from betterleaf.resumes.models import MasterResume, Resume, TailorRequest
 from betterleaf.resumes.services.compiler import LatexCompileError
 from betterleaf.resumes.services.fit import fit_resume
 from betterleaf.resumes.services.latex import render_resume
@@ -47,7 +47,13 @@ def handle_existing_master_upload(
 
 
 @shared_task(bind=True)
-def parse_and_create_master(self, workspace_id: str, file_b64: str, filename: str) -> str:
+def parse_and_create_master(
+    self,
+    workspace_id: str,
+    file_b64: str,
+    filename: str,
+    distinct_id: str | None = None,
+) -> str:
     """
     Extract resume from PDF and create MasterResume and Resume.
 
@@ -58,6 +64,7 @@ def parse_and_create_master(self, workspace_id: str, file_b64: str, filename: st
         workspace_id: UUID of workspace
         file_b64: PDF content as base64-encoded string
         filename: Original filename
+        distinct_id: PostHog id the LLM calls are attributed to
 
     Returns:
         MasterResume.id
@@ -70,7 +77,7 @@ def parse_and_create_master(self, workspace_id: str, file_b64: str, filename: st
 
     try:
         file_bytes = base64.b64decode(file_b64)
-        with analytics.ai_context(Workspace.objects.get(pk=workspace_id)):
+        with analytics.ai_context(distinct_id):
             structured_data = parse_resume_upload(file_bytes, filename)
 
         master = MasterResume.objects.create(
@@ -112,7 +119,7 @@ def _mark_tailor_failed(tailor: TailorRequest, message: str) -> None:
 
 
 @shared_task(bind=True, soft_time_limit=120)
-def analyse_job(self, request_id: str) -> None:
+def analyse_job(self, request_id: str, distinct_id: str | None = None) -> None:
     """Score a TailorRequest's job text against the master and build a Resume.
 
     Marks the request ``ready`` on success or ``failed`` with a plain message.
@@ -122,7 +129,7 @@ def analyse_job(self, request_id: str) -> None:
         pk=request_id,
     )
     master = tailor.master_resume
-    with analytics.ai_context(tailor.workspace):
+    with analytics.ai_context(distinct_id):
         try:
             master_data = add_missing_ids(master.structured_data)
             if master_data != master.structured_data:
@@ -171,7 +178,7 @@ def _finish_drafting(tailor: TailorRequest, proposals: list, error: str = "") ->
 
 
 @shared_task(bind=True, soft_time_limit=120)
-def draft_gap_proposals(self, request_id: str) -> None:
+def draft_gap_proposals(self, request_id: str, distinct_id: str | None = None) -> None:
     """Turn a TailorRequest's gap answers into proposed master bullets.
 
     The request returns to ``ready`` either way: with ``proposals`` filled in,
@@ -181,7 +188,7 @@ def draft_gap_proposals(self, request_id: str) -> None:
     tailor = TailorRequest.objects.select_related("master_resume", "workspace").get(
         pk=request_id,
     )
-    with analytics.ai_context(tailor.workspace):
+    with analytics.ai_context(distinct_id):
         try:
             proposals = draft_proposals(
                 tailor.job_text,
