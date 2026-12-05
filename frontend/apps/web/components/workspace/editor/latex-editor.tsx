@@ -29,7 +29,6 @@ import { latex } from "codemirror-lang-latex";
 import { useDocumentStore } from "@/stores/document-store";
 import { compileLatex } from "@/lib/latex-compiler";
 import { EditorToolbar } from "./editor-toolbar";
-import { AIDrawer } from "./ai-drawer";
 import { ImagePreview } from "./image-preview";
 import { SearchPanel } from "./search-panel";
 
@@ -461,7 +460,6 @@ export function LatexEditor() {
         />
         <div className="relative min-h-0 flex-1 overflow-hidden">
           <ImagePreview file={activeFile} scale={imageScale} />
-          <AIDrawer />
         </div>
       </div>
     );
@@ -536,7 +534,6 @@ export function LatexEditor() {
           </div>
         )}
         <div ref={containerRef} className="absolute inset-0" />
-        <AIDrawer />
       </div>
     </div>
   );
