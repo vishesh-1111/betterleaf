@@ -71,7 +71,10 @@ export async function proxy(request: NextRequest) {
   // On `/`: a logged-in user or a guest who already has a workspace belongs in
   // the studio. A brand-new guest (no workspace) stays on the landing page.
   if (pathname === "/" && canEnter) {
-    return NextResponse.redirect(new URL("/workspace", request.url));
+    const target = new URL("/workspace", request.url);
+    const mergeUser = request.nextUrl.searchParams.get("merge_user");
+    if (mergeUser) target.searchParams.set("merge_user", mergeUser);
+    return NextResponse.redirect(target);
   }
 
   // On `/workspace`: a brand-new guest with no workspace must be sent back to
