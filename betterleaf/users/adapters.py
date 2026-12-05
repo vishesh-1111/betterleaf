@@ -6,7 +6,9 @@ from allauth.account.adapter import DefaultAccountAdapter
 from allauth.socialaccount.adapter import DefaultSocialAccountAdapter
 from django.conf import settings
 
-from betterleaf.resumes.auth import delete_workspace_cookie
+from betterleaf.resumes.auth import get_user_workspace
+from betterleaf.resumes.auth import make_token
+from betterleaf.resumes.auth import set_workspace_cookie
 
 if typing.TYPE_CHECKING:
     from allauth.socialaccount.models import SocialAccount
@@ -14,6 +16,15 @@ if typing.TYPE_CHECKING:
     from django.http import HttpRequest
 
     from betterleaf.users.models import User
+
+
+def _frontend_landing_url(request: HttpRequest) -> str:
+    """The frontend URL a finished login returns to, with ``merge_user`` for PostHog."""
+    url = f"{settings.FRONTEND_URL.rstrip('/')}/?download=true"
+    user = getattr(request, "user", None)
+    if user is not None and user.is_authenticated:
+        url += f"&merge_user={user.pk}"
+    return url
 
 
 class AccountAdapter(DefaultAccountAdapter):
@@ -31,10 +42,6 @@ class AccountAdapter(DefaultAccountAdapter):
         signup: bool,
         redirect_url: str | None,
     ):
-        # Let allauth build the redirect and fire ``user_logged_in`` (whose
-        # receivers read the ``bl_session`` cookie to claim the anonymous
-        # workspace); then clear the cookie so a later logout does not revive
-        # a stale anonymous session.
         response = super().post_login(
             request,
             user,
@@ -44,7 +51,10 @@ class AccountAdapter(DefaultAccountAdapter):
             signup=signup,
             redirect_url=redirect_url,
         )
-        delete_workspace_cookie(response)
+        set_workspace_cookie(
+            response,
+            make_token(get_user_workspace(user).id, user_id=user.pk),
+        )
         return response
 
     def get_login_redirect_url(self, request: HttpRequest) -> str:
@@ -56,7 +66,7 @@ class AccountAdapter(DefaultAccountAdapter):
         to this method; return to the frontend with ``?download=true`` so the
         SPA resumes the requested download.
         """
-        return f"{settings.FRONTEND_URL.rstrip('/')}/?download=true"
+        return _frontend_landing_url(request)
 
     def get_signup_redirect_url(self, request: HttpRequest) -> str:
         """Redirect fresh signups (auto-signup via Google) back to the frontend.
@@ -65,7 +75,7 @@ class AccountAdapter(DefaultAccountAdapter):
         default ``SIGNUP_REDIRECT_URL`` resolves to ``users:redirect``. Return
         the same frontend URL as ``get_login_redirect_url``.
         """
-        return f"{settings.FRONTEND_URL.rstrip('/')}/?download=true"
+        return _frontend_landing_url(request)
 
 
 class SocialAccountAdapter(DefaultSocialAccountAdapter):

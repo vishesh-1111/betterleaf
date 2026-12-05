@@ -31,9 +31,22 @@ def claim_anonymous_workspace(
         claim_guest_workspace(guest, user)
 
 
+@receiver(user_logged_in)
+def set_person_properties(
+    sender: object,
+    request: HttpRequest,
+    user: object,
+    **kwargs: typing.Any,
+) -> None:
+    """Keep the PostHog person's email and name current."""
+    analytics.capture(
+        str(user.pk),
+        "$set",
+        {"$set": {"email": user.email, "name": user.name or None}},
+    )
+
+
 @receiver(user_signed_up)
 def track_signup(sender: object, request: HttpRequest, user: object, **kwargs: typing.Any) -> None:
-    """Count a new account. Sent under the user's id, which the browser later
-    adopts via ``posthog.identify``, linking it to the guest's earlier history.
-    """
+    """Count a new account."""
     analytics.capture(str(user.pk), "user_signed_up")
