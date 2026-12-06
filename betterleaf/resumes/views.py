@@ -226,6 +226,7 @@ class WorkspaceView(CsrfCookieAPIView):
             {
                 "workspace_id": str(workspace.id),
                 "anonymous": workspace.user_id is None,
+                "user_id": str(workspace.user_id) if workspace.user_id else None,
                 "master_resume": (
                     {
                         "id": str(master.id),

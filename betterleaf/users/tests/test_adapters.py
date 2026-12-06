@@ -54,20 +54,6 @@ def test_post_login_swaps_bl_session_to_user_token(settings, db):
     }
 
 
-def test_login_redirect_carries_merge_user_for_the_logged_in_user(settings, db):
-    settings.FRONTEND_URL = "http://localhost:3000"
-    user = UserFactory.create()
-    request = RequestFactory().get("/")
-    request.user = user
-
-    login = AccountAdapter().get_login_redirect_url(request)
-    signup = AccountAdapter().get_signup_redirect_url(request)
-
-    expected = f"http://localhost:3000/?download=true&merge_user={user.pk}"
-    assert login == expected
-    assert signup == expected
-
-
 def test_get_login_redirect_url(settings):
     settings.FRONTEND_URL = "http://localhost:3000"
     adapter = AccountAdapter()

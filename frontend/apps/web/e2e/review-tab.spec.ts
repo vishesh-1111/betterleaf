@@ -95,6 +95,7 @@ async function mockApi(page: Page) {
       return json(route, {
         workspace_id: "w1",
         anonymous: true,
+        user_id: null,
         resumes: [resume("r1", "Jane", null)],
         active_tailor_request_id: null,
       });

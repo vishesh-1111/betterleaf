@@ -19,12 +19,8 @@ if typing.TYPE_CHECKING:
 
 
 def _frontend_landing_url(request: HttpRequest) -> str:
-    """The frontend URL a finished login returns to, with ``merge_user`` for PostHog."""
-    url = f"{settings.FRONTEND_URL.rstrip('/')}/?download=true"
-    user = getattr(request, "user", None)
-    if user is not None and user.is_authenticated:
-        url += f"&merge_user={user.pk}"
-    return url
+    """The frontend URL a finished login returns to."""
+    return f"{settings.FRONTEND_URL.rstrip('/')}/?download=true"
 
 
 class AccountAdapter(DefaultAccountAdapter):

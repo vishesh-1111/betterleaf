@@ -191,6 +191,7 @@ def test_workspace_for_guest_lists_resumes(db):
     body = resp.json()
     assert body["workspace_id"] == str(workspace.id)
     assert body["anonymous"] is True
+    assert body["user_id"] is None
     assert [r["title"] for r in body["resumes"]] == ["Mine"]
     assert "csrftoken" in resp.cookies
 
@@ -204,6 +205,7 @@ def test_workspace_for_authenticated_user(db):
 
     assert resp.status_code == 200
     assert resp.json()["anonymous"] is False
+    assert resp.json()["user_id"] == str(user.pk)
     assert resp.json()["workspace_id"] == str(Workspace.objects.get(user=user).id)
 
 

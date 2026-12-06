@@ -111,6 +111,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 export interface WorkspaceDto {
   workspace_id: string;
   anonymous: boolean;
+  user_id: string | null;
   master_resume: MasterResumeDto | null;
   resumes: ResumeDto[];
   /** A tailor job still running, so a reload can pick it back up. */

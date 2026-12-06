@@ -63,10 +63,7 @@ export async function proxy(request: NextRequest) {
   const canEnter = status.authenticated || status.has_workspace;
 
   if (pathname === "/" && canEnter) {
-    const target = new URL("/workspace", request.url);
-    const mergeUser = request.nextUrl.searchParams.get("merge_user");
-    if (mergeUser) target.searchParams.set("merge_user", mergeUser);
-    return NextResponse.redirect(target);
+    return NextResponse.redirect(new URL("/workspace", request.url));
   }
 
   if (pathname === "/workspace" && !canEnter) {
