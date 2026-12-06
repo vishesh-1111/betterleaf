@@ -2,12 +2,12 @@
 
 import { useEffect } from "react";
 import { useDocumentStore } from "@/stores/document-store";
-import { createResume, getWorkspace, resumeToFile } from "@/lib/api";
+import { createResume, resumeToFile, type WorkspaceDto } from "@/lib/api";
 import { DEFAULT_TEX_CONTENT } from "@/lib/default-document";
 import { hasResumeData } from "@/lib/resume-data";
 import { resumeRunningRequest } from "@/stores/tailor-store";
 
-export function useProjectInit() {
+export function useProjectInit(workspace: WorkspaceDto) {
   const initialized = useDocumentStore((s) => s.initialized);
   const setInitialized = useDocumentStore((s) => s.setInitialized);
   const addFile = useDocumentStore((s) => s.addFile);
@@ -16,8 +16,6 @@ export function useProjectInit() {
     if (initialized) return;
 
     (async () => {
-      const workspace = await getWorkspace();
-
       useDocumentStore.getState().setMaster(workspace.master_resume ?? null);
 
       let resumes = workspace.resumes;
@@ -68,5 +66,5 @@ export function useProjectInit() {
       console.error("Project init failed:", err);
       setInitialized();
     });
-  }, [initialized, addFile, setInitialized]);
+  }, [initialized, addFile, setInitialized, workspace]);
 }

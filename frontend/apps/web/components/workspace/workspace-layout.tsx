@@ -6,6 +6,7 @@ import { MiddlePane } from "./middle-pane";
 import { PdfPreview } from "./preview/pdf-preview";
 import { useProjectInit } from "@/hooks/use-project-init";
 import { useDocumentStore } from "@/stores/document-store";
+import type { WorkspaceDto } from "@/lib/api";
 import Link from "next/link";
 import "@/styles/workspace.css";
 
@@ -42,8 +43,8 @@ function LeafMark({ stroke = "currentColor" }: { stroke?: string }) {
   );
 }
 
-export function WorkspaceLayout() {
-  useProjectInit();
+export function WorkspaceLayout({ workspace }: { workspace: WorkspaceDto }) {
+  useProjectInit(workspace);
   const initialized = useDocumentStore((s) => s.initialized);
 
   return (
