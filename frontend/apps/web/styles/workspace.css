@@ -1,5 +1,5 @@
 /* ------------------------------------------------------------------ *
- * Betterleaf workspace — self-contained, namespaced under .bl-ws to
+ * Betterleaf workspace — self-contained, namespaced under .workspace to
  * avoid colliding with the app's Tailwind design tokens. Shares the
  * landing page's identity: spruce ink, leaf accent, chalk page, sun
  * reserved for AI-changed content.
@@ -11,7 +11,7 @@
  *   --spruce   the fixed deep ink (editor, top bar) — never flips
  * ------------------------------------------------------------------ */
 
-.bl-ws {
+.workspace {
   --spruce: #10281f;
   --spruce-deep: #16362b;
   --leaf: #2e7d5b;
@@ -36,7 +36,7 @@
     monospace;
 }
 
-.dark .bl-ws {
+.dark .workspace {
   --ink: #d9e6de;
   --surface: #0c1b15;
   --panel: #12271f;
@@ -44,7 +44,7 @@
   --muted: #9db9ab;
 }
 
-.bl-ws {
+.workspace {
   height: 100%;
   min-height: 0;
   background: var(--surface);
@@ -54,25 +54,25 @@
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
-.bl-ws *,
-.bl-ws *::before,
-.bl-ws *::after {
+.workspace *,
+.workspace *::before,
+.workspace *::after {
   box-sizing: border-box;
 }
-.bl-ws :focus-visible {
+.workspace :focus-visible {
   outline: 2px solid var(--leaf);
   outline-offset: 2px;
   border-radius: 3px;
 }
 
-.bl-ws .display {
+.workspace .display {
   font-family: var(--display);
   font-weight: 800;
   letter-spacing: -0.025em;
   line-height: 1.05;
 }
 
-.bl-ws .ws-top {
+.workspace .ws-top {
   display: flex;
   align-items: center;
   flex: none;
@@ -82,7 +82,7 @@
   color: var(--chalk);
   border-bottom: 3px solid var(--leaf);
 }
-.bl-ws .ws-brand {
+.workspace .ws-brand {
   display: inline-flex;
   align-items: baseline;
   gap: 2px;
@@ -91,7 +91,7 @@
   color: var(--chalk);
   text-decoration: none;
 }
-.bl-ws .ws-leaf {
+.workspace .ws-leaf {
   display: inline-block;
   height: 1.05em;
   width: auto;
@@ -101,7 +101,7 @@
   overflow: visible;
 }
 
-.bl-ws .btn-pill {
+.workspace .btn-pill {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -116,37 +116,37 @@
   transition: background 0.15s, color 0.15s, border-color 0.15s;
   text-decoration: none;
 }
-.bl-ws .btn-pill:hover {
+.workspace .btn-pill:hover {
   background: var(--leaf);
   border-color: var(--leaf);
   color: #fff;
 }
 
-.bl-ws .resize-handle {
+.workspace .resize-handle {
   width: 6px;
   background: var(--line);
   transition: background 0.15s;
 }
-.bl-ws .resize-handle:hover,
-.bl-ws .resize-handle[data-resize-handle-active] {
+.workspace .resize-handle:hover,
+.workspace .resize-handle[data-resize-handle-active] {
   background: var(--leaf);
 }
 
-.bl-ws .sidebar {
+.workspace .sidebar {
   background: var(--panel);
   display: flex;
   flex-direction: column;
   height: 100%;
 }
-.bl-ws .sidebar-header {
+.workspace .sidebar-header {
   padding: 12px 14px;
   border-bottom: 1.5px solid var(--ink);
   background: var(--surface);
 }
-.bl-ws .search-bar {
+.workspace .search-bar {
   border-bottom: 1.5px solid var(--ink);
 }
-.bl-ws .file-row {
+.workspace .file-row {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -158,18 +158,18 @@
   cursor: pointer;
   border: 1px solid transparent;
 }
-.bl-ws .file-row:hover {
+.workspace .file-row:hover {
   background: var(--surface);
 }
-.bl-ws .file-row.active {
+.workspace .file-row.active {
   background: var(--spruce);
   color: var(--chalk);
 }
-.dark .bl-ws .file-row.active {
+.dark .workspace .file-row.active {
   background: var(--leaf);
   color: #fff;
 }
-.bl-ws .file-row .fname {
+.workspace .file-row .fname {
   flex: 1;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -180,19 +180,19 @@
 /* ------------------------------------------------------------------ *
  * Preview surface: a "sheet of paper" on chalk
  * ------------------------------------------------------------------ */
-.bl-ws .preview-scroll {
+.workspace .preview-scroll {
   background: var(--surface);
 }
-.bl-ws .preview-sheet {
+.workspace .preview-sheet {
   background: var(--paper);
   border: 1.5px solid var(--ink);
   box-shadow: 8px 8px 0 var(--leaf);
 }
-.bl-ws .empty-state {
+.workspace .empty-state {
   color: var(--muted);
 }
 
-@keyframes bl-ws-settle {
+@keyframes workspace-settle {
   from {
     opacity: 0;
     transform: translateY(8px);
@@ -202,14 +202,14 @@
     transform: none;
   }
 }
-.bl-ws .settle {
-  animation: bl-ws-settle 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) 0.1s both;
+.workspace .settle {
+  animation: workspace-settle 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) 0.1s both;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bl-ws *,
-  .bl-ws *::before,
-  .bl-ws *::after {
+  .workspace *,
+  .workspace *::before,
+  .workspace *::after {
     animation: none !important;
     transition: none !important;
   }

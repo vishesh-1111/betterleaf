@@ -47,7 +47,7 @@ export function WorkspaceLayout() {
   const initialized = useDocumentStore((s) => s.initialized);
 
   return (
-    <div className="bl-ws flex h-full flex-col">
+    <div className="workspace flex h-full flex-col">
       <header className="ws-top">
         <Link href="/" className="ws-brand" aria-label="Betterleaf home">
           Betterlea
