@@ -1,4 +1,4 @@
-const ITEMS = [
+export const FAQ_ITEMS = [
   {
     q: "Do I need to know LaTeX?",
     a: "It helps, because you can edit the source directly. If you'd rather not, describe the change to the AI in plain English and it edits the LaTeX for you.",
@@ -29,7 +29,7 @@ export function Faq() {
           <h2>Questions engineers ask first.</h2>
         </div>
         <div className="faq">
-          {ITEMS.map((item) => (
+          {FAQ_ITEMS.map((item) => (
             <details key={item.q}>
               <summary>{item.q}</summary>
               <p>{item.a}</p>
