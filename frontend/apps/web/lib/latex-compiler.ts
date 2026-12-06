@@ -17,9 +17,6 @@ export async function compileLatex(): Promise<Uint8Array> {
   const content = file.content ?? "";
   let resumeId = file.resumeId;
   if (resumeId) {
-    // Skip the save when the server already has this exact LaTeX (for example
-    // right after the form regenerated it); an older copy must never be
-    // written over a newer render.
     if (content !== file.savedTex) {
       await patchResume(resumeId, { main_tex: content });
       useDocumentStore.setState((s) => ({
@@ -48,8 +45,6 @@ export async function compileLatex(): Promise<Uint8Array> {
     .join("\n");
   const summary = errorLines || log.slice(-1000);
 
-  // PDF availability is independent of the compiler exit code: TeX can exit
-  // non-zero and still emit a PDF.
   if (compilation.pdf_base64) {
     useDocumentStore
       .getState()

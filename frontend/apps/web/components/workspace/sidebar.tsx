@@ -54,7 +54,6 @@ export function Sidebar() {
     }
     const jobs = [...groups.values()];
     for (const g of jobs) g.versions.sort(byCreated);
-    // Most recently created job first.
     jobs.sort((a, b) =>
       (b.versions[0].createdAt ?? "").localeCompare(a.versions[0].createdAt ?? ""),
     );

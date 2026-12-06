@@ -52,7 +52,7 @@ export default function Home() {
       </header>
 
       <main id="top">
-        {/* HERO */}
+        {}
         <div className="hero">
           <div className="wrap">
             <div className="hero-top">
@@ -74,7 +74,7 @@ export default function Home() {
           </div>
         </div>
 
-        {/* PROBLEMS */}
+        {}
         <section className="dark" id="problems">
           <div className="wrap">
             <h2>The resume loop you&apos;re tired of, fixed.</h2>
@@ -116,7 +116,7 @@ export default function Home() {
           </div>
         </section>
 
-        {/* HOW */}
+        {}
         <section id="how">
           <div className="wrap">
             <h2 style={{ maxWidth: "16ch" }}>From upload to editing in about 5 seconds.</h2>
@@ -140,7 +140,7 @@ export default function Home() {
           </div>
         </section>
 
-        {/* PRICING */}
+        {}
         <section id="pricing" style={{ background: "var(--paper)", borderTop: "1px solid var(--line)", borderBottom: "1px solid var(--line)" }}>
           <div className="wrap">
             <h2 style={{ maxWidth: "18ch" }}>Free to start. Paid options later.</h2>
@@ -170,7 +170,7 @@ export default function Home() {
           </div>
         </section>
 
-        {/* FAQ */}
+        {}
         <section id="faq">
           <div className="wrap split">
             <div className="head">
@@ -201,7 +201,7 @@ export default function Home() {
           </div>
         </section>
 
-        {/* FINAL CTA */}
+        {}
         <div className="final">
           <div className="wrap">
             <div className="final-box">

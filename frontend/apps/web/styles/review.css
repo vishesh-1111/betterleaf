@@ -20,7 +20,6 @@
   clip-path: inset(50%);
 }
 
-/* ---- sections ---------------------------------------------------- */
 .bl-ws .rv-section {
   display: flex;
   flex-direction: column;
@@ -55,7 +54,6 @@
   font-size: 0.88rem;
 }
 
-/* ---- paste box --------------------------------------------------- */
 .bl-ws .rv-job {
   min-height: 260px;
   max-height: 60vh;
@@ -110,7 +108,6 @@
   color: var(--ink);
 }
 
-/* ---- job bar & working state ------------------------------------- */
 .bl-ws .rv-jobbar {
   display: flex;
   align-items: baseline;
@@ -143,7 +140,6 @@
   color: var(--muted);
 }
 
-/* ---- scores ------------------------------------------------------ */
 .bl-ws .rv-scores {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -198,7 +194,6 @@
   transition: width 0.4s ease;
 }
 
-/* ---- requirement & question lists -------------------------------- */
 .bl-ws .rv-list {
   display: flex;
   flex-direction: column;

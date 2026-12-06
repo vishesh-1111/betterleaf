@@ -37,17 +37,14 @@ function collectStrings(value: unknown, out: string[]): void {
  * useful in the PDF and can produce spurious highlights.
  */
 function collectChangeText(ch: Change, out: string[]): void {
-  if (ch.op === "remove" || ch.op === "reorder") return; // no new text
+  if (ch.op === "remove" || ch.op === "reorder") return;
   if (ch.after == null) return;
 
   if (ch.op === "replace") {
-    // `after` is the new scalar/object value.
     collectStrings(ch.after, out);
     return;
   }
 
-  // `add`: `after` is a whole new item; skip its "id" field and collect the
-  // remaining text fields.
   const after = ch.after as Record<string, unknown>;
   if (Array.isArray(after)) {
     collectStrings(after, out);
@@ -67,6 +64,5 @@ function collectChangeText(ch: Change, out: string[]): void {
 export function extractHighlightFragments(changes: Change[]): string[] {
   const fragments: string[] = [];
   for (const ch of changes) collectChangeText(ch, fragments);
-  // De-duplicate while preserving order.
   return [...new Set(fragments)];
 }

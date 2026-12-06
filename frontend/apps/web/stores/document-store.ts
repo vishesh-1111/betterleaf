@@ -124,7 +124,6 @@ function scheduleDraftSave(id: string, delay = DRAFT_SAVE_MS) {
 async function saveDraft(id: string) {
   const file = useDocumentStore.getState().files.find((f) => f.id === id);
   if (!file?.resumeId || !file.draft) return;
-  // The form is now the source of truth: drop any queued LaTeX autosave.
   clearTimeout(pendingSave[id]);
   delete pendingSave[id];
 
@@ -135,7 +134,7 @@ async function saveDraft(id: string) {
     const resume = await patchResume(file.resumeId, {
       structured_data: toPayload(file.draft),
     });
-    if (draftSaveSeq[id] !== seq) return; // a newer save is on its way
+    if (draftSaveSeq[id] !== seq) return;
     track("resume_edited", { source: "form" });
     const stillEditing = Boolean(pendingDraftSave[id]);
     patchFile(id, {

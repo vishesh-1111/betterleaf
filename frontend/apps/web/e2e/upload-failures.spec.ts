@@ -3,9 +3,6 @@ import os from "node:os";
 import path from "node:path";
 import { devices, expect, test } from "@playwright/test";
 
-// These tests stub the upload endpoint, so they need the Next dev server only
-// (no Django/Celery). They reproduce "Upload failed" with zero requests
-// reaching the backend.
 const RESUME_PDF = path.resolve(
   __dirname,
   "../../../../Real_Resumes/Resume.pdf",
@@ -25,13 +22,9 @@ for (const [name, device] of [
   ["android", devices["Pixel 7"]],
 ] as const) {
   test.describe(name, () => {
-    // defaultBrowserType can't be set inside a describe group.
     const { defaultBrowserType: _ignored, ...options } = device;
     test.use(options);
 
-    // fetch() rejects with TypeError before any response: what the browser
-    // does for an unreadable file body, CORS/preflight failure, blocked
-    // request or dropped connection.
     test("fetch rejecting (no request sent) shows the generic failure", async ({
       page,
     }) => {
@@ -42,11 +35,9 @@ for (const [name, device] of [
       });
       await pickFile(page);
       await expect(failedCaption(page)).toBeVisible({ timeout: 5_000 });
-      expect(reachedBackend).toBe(1); // aborted at the network layer
+      expect(reachedBackend).toBe(1);
     });
 
-    // A proxy 413 usually carries no CORS headers, so the browser surfaces it
-    // as a network error rather than a status code.
     test("413 without CORS headers is indistinguishable from a network error", async ({
       page,
     }) => {
@@ -57,13 +48,11 @@ for (const [name, device] of [
       await expect(failedCaption(page)).toBeVisible({ timeout: 5_000 });
     });
 
-    // Backend validation errors are the only ones with a specific message.
     test("400 shows the invalid-PDF message", async ({ page }) => {
       await page.route(UPLOAD_URL, (route) =>
         route.fulfill({
           status: 400,
           contentType: "application/json",
-          // credentials: "include" needs an explicit origin, not "*".
           headers: {
             "access-control-allow-origin": "http://localhost:3000",
             "access-control-allow-credentials": "true",
@@ -79,17 +68,12 @@ for (const [name, device] of [
   });
 }
 
-// Real reproduction of "file couldn't be read": select a file, then remove it
-// from disk before the browser reads the body (what happens when an Android
-// picker hands over a Drive/Gmail file that isn't actually local). Chrome
-// then rejects fetch() with TypeError: Failed to fetch.
 test("file removed after selection: fetch rejects with Failed to fetch", async ({
   page,
 }) => {
   const tmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "bl-")), "r.pdf");
   fs.copyFileSync(RESUME_PDF, tmp);
 
-  // Hold the upload's fetch until the test has deleted the file; record how it ends.
   await page.addInitScript(() => {
     const w = window as unknown as Record<string, unknown>;
     let release!: () => void;
@@ -117,7 +101,7 @@ test("file removed after selection: fetch rejects with Failed to fetch", async (
 
   await page.goto("/");
   await page.locator('input[type="file"]').setInputFiles(tmp);
-  fs.rmSync(tmp); // the file vanishes before the body is read
+  fs.rmSync(tmp);
   await page.evaluate(() => (window as unknown as { __release: () => void }).__release());
 
   await expect(failedCaption(page)).toBeVisible({ timeout: 10_000 });
@@ -126,7 +110,6 @@ test("file removed after selection: fetch rejects with Failed to fetch", async (
   expect(err).toBeTruthy();
 });
 
-// Desired behaviour, not implemented yet: the failure should be traceable.
 test.fixme("failed upload captures a resume_upload_failed event with the error", async ({
   page,
 }) => {

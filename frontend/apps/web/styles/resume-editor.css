@@ -26,7 +26,6 @@
   min-height: 0;
 }
 
-/* ---- tab bar: folder tabs, the active tab fuses with the page ---- */
 .bl-ws .re-tabbar {
   display: flex;
   align-items: flex-end;
@@ -104,7 +103,6 @@
   }
 }
 
-/* ---- scroll column ---------------------------------------------- */
 .bl-ws .re-root {
   height: 100%;
   overflow-y: auto;
@@ -122,7 +120,6 @@
   padding: 20px 16px 48px;
 }
 
-/* ---- cards ------------------------------------------------------ */
 .bl-ws .re-card {
   background: var(--panel);
   border: 1.5px solid var(--ink);
@@ -176,7 +173,6 @@
   transform: rotate(-90deg);
 }
 
-/* sortable rows */
 .bl-ws .re-section.is-dragging,
 .bl-ws .re-item-wrap.is-dragging,
 .bl-ws .re-skill-row.is-dragging {
@@ -187,7 +183,6 @@
   box-shadow: 0 10px 28px rgb(16 40 31 / 0.22);
 }
 
-/* ---- items inside a section ------------------------------------- */
 .bl-ws .re-item-wrap + .re-item-wrap {
   padding-top: 14px;
   border-top: 1px solid var(--line);
@@ -214,7 +209,6 @@
   min-width: 0;
 }
 
-/* ---- fields ----------------------------------------------------- */
 .bl-ws .re-grid {
   display: grid;
   gap: 12px;
@@ -280,7 +274,6 @@
   min-height: 4.5rem;
 }
 
-/* ---- bullets ---------------------------------------------------- */
 .bl-ws .re-bullets {
   display: flex;
   flex-direction: column;
@@ -335,7 +328,6 @@
   background: var(--re-hover);
 }
 
-/* ---- skills ----------------------------------------------------- */
 .bl-ws .re-skill-row {
   display: grid;
   grid-template-columns: auto minmax(110px, 170px) minmax(0, 1fr) auto;
@@ -408,7 +400,6 @@
   opacity: 0.75;
 }
 
-/* ---- buttons ---------------------------------------------------- */
 .bl-ws .re-grip,
 .bl-ws .re-icon-btn {
   display: grid;
@@ -474,7 +465,6 @@
   margin-right: 4px;
 }
 
-/* ---- empty / loading -------------------------------------------- */
 .bl-ws .re-empty {
   margin: 0;
   color: var(--muted);
@@ -514,10 +504,6 @@
   }
 }
 
-/* ------------------------------------------------------------------ *
- * Printed-page layout: no card boxes, ink-ruled sections, labels in a
- * left gutter, underline-only inputs. Overrides the card styles above.
- * ------------------------------------------------------------------ */
 .bl-ws .re-column {
   max-width: 720px;
   gap: 0;
@@ -625,7 +611,6 @@
   border-width: 1px;
 }
 
-/* ---- narrow pane (the pane is resizable, so query its own width) -- */
 @container (max-width: 520px) {
   .bl-ws .re-grid-2 {
     grid-template-columns: minmax(0, 1fr);
@@ -700,7 +685,6 @@
   font: 700 0.72rem/1 var(--body);
   font-variant-numeric: tabular-nums;
 }
-/* Idle "Tailor": a leaf-green rim with a comet of light travelling the whole route. */
 @property --re-tab-angle {
   syntax: "<angle>";
   initial-value: 0deg;

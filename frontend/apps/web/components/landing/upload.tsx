@@ -15,8 +15,6 @@ import {
 import { usePdfUpload } from "@/hooks/use-pdf-upload";
 import { track } from "@/lib/analytics";
 
-// The dialog only matters once an upload starts, so keep it out of the
-// initial bundle.
 const UploadDialog = dynamic(
   () => import("@/components/upload-dialog").then((m) => m.UploadDialog),
   { ssr: false },
@@ -38,7 +36,6 @@ export function UploadProvider({ children }: { children: ReactNode }) {
   const navTimer = useRef<number | undefined>(undefined);
 
   const { start, reset, phase, error, isBusy } = usePdfUpload({
-    // Let the "ready" state land before the page changes under the user.
     onSuccess: () => {
       navTimer.current = window.setTimeout(
         () => router.replace("/workspace"),

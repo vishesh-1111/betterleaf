@@ -129,8 +129,6 @@ export function PdfPreview() {
     setCompileError,
   ]);
 
-  // Recompile whenever an external actor (e.g. the AI assistant completing a
-  // turn) bumps the compile request counter.
   useEffect(() => {
     if (compileRequestId === 0) return;
     const compile = async () => {
@@ -167,25 +165,16 @@ export function PdfPreview() {
     URL.revokeObjectURL(url);
   };
 
-  // Auth-gated download entry point: if authenticated, download immediately;
-  // otherwise kick off the Google OAuth flow and resume on return.
-  // TEMP: auth gate disabled — download directly. Restore the
-  // checkAuthentication()/googleLoginUrl() flow to re-enable.
   const handleDownloadClick = async () => {
     track("resume_downloaded");
     handleDownload();
   };
 
-  // Resume a download that was interrupted by the OAuth redirect. After
-  // Django logs the user in it redirects back with `?download=true`; the
-  // in-memory PDF is gone, so we recompile before downloading. We wait for
-  // project init so the files are loaded from the backend first.
   useEffect(() => {
     if (!initialized) return;
     const params = new URLSearchParams(window.location.search);
     if (params.get("download") !== "true") return;
 
-    // Remove the flag immediately so refreshes don't re-trigger a download.
     const url = new URL(window.location.href);
     url.searchParams.delete("download");
     window.history.replaceState({}, "", url.toString());

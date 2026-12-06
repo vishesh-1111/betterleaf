@@ -1,18 +1,15 @@
-// Betterleaf CodeMirror theme: light text on spruce ink, mirroring the
-// landing page's "code window". Replaces the generic oneDark theme.
 
 import { EditorView } from "@codemirror/view";
 import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
 import { tags as t } from "@lezer/highlight";
 
-// Spruce tokens
 const spruce = "#10281f";
 const spruceDeep = "#16362b";
 const lineDark = "#2b4f40";
 const text = "#d9e6de";
-const mutedText = "#7fa896"; // braces
-const cmd = "#7fd1a6"; // commands
-const sun = "#f2c14e"; // cursor / highlights
+const mutedText = "#7fa896";
+const cmd = "#7fd1a6";
+const sun = "#f2c14e";
 
 const blTheme = EditorView.theme(
   {

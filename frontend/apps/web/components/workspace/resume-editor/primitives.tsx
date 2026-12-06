@@ -30,7 +30,6 @@ import { CSS } from "@dnd-kit/utilities";
 import { GripVerticalIcon } from "lucide-react";
 import { moveItem, type ResumeData } from "@/lib/resume-data";
 
-/* ---------------------------------------------------------------- context */
 
 export interface EditorApi {
   edit: (update: (draft: ResumeData) => ResumeData) => void;
@@ -50,7 +49,6 @@ export function useEditor(): EditorApi {
   return api;
 }
 
-/* ----------------------------------------------------------------- fields */
 
 interface FieldProps {
   label: string;
@@ -108,7 +106,6 @@ export function AutoTextarea({
     el.style.height = `${el.scrollHeight}px`;
   }, []);
   useLayoutEffect(fit, [value, fit]);
-  // Re-measure when the pane is resized, since wrapping changes the height.
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -157,7 +154,6 @@ export function IconButton({
   );
 }
 
-/* --------------------------------------------------------- sortable lists */
 
 function SortableRow({
   id,

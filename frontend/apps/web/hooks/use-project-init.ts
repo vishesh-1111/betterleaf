@@ -16,8 +16,6 @@ export function useProjectInit() {
     if (initialized) return;
 
     (async () => {
-      // Establish (or reuse) the workspace so the `bl_session` cookie is set
-      // and fetch all of its resumes in one call.
       const workspace = await getWorkspace();
 
       useDocumentStore.getState().setMaster(workspace.master_resume ?? null);
@@ -40,7 +38,6 @@ export function useProjectInit() {
         }
       }
 
-      // Reconcile active file to a tex resume (default: first one).
       const state = useDocumentStore.getState();
       const active = state.files.find((f) => f.id === state.activeFileId);
       if (!active || active.type !== "tex") {
@@ -50,7 +47,6 @@ export function useProjectInit() {
         }
       }
 
-      // A tailor job was still running when the page closed: show it again
       // on the original resume's Review tab and keep waiting for it.
       if (workspace.active_tailor_request_id) {
         const original = useDocumentStore

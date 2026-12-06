@@ -12,19 +12,18 @@
  * ------------------------------------------------------------------ */
 
 .bl-ws {
-  --spruce: #10281f; /* fixed deep ink */
-  --spruce-deep: #16362b; /* darker panel shade */
-  --leaf: #2e7d5b; /* secondary accent */
-  --leaf-bright: #7fd1a6; /* accent on dark */
-  --chalk: #f2f4f0; /* page (light) */
+  --spruce: #10281f;
+  --spruce-deep: #16362b;
+  --leaf: #2e7d5b;
+  --leaf-bright: #7fd1a6;
+  --chalk: #f2f4f0;
   --paper: #ffffff;
-  --sun: #f2c14e; /* highlight: only for what the AI changed */
+  --sun: #f2c14e;
   --muted: #4e6158;
-  --muted-2: #7fa896; /* muted on dark */
+  --muted-2: #7fa896;
   --line: #d3dad2;
-  --line-dark: #35574a; /* separators on dark */
+  --line-dark: #35574a;
 
-  /* semantic, theme-sensitive */
   --ink: #10281f;
   --surface: #f2f4f0;
   --panel: #ffffff;
@@ -37,11 +36,10 @@
     monospace;
 }
 
-/* Dark default: flip the chrome surfaces and ink, keep spruce/leaf/sun. */
 .dark .bl-ws {
   --ink: #d9e6de;
-  --surface: #0c1b15; /* deep spruce page */
-  --panel: #12271f; /* dark sheet */
+  --surface: #0c1b15;
+  --panel: #12271f;
   --line: #2b4f40;
   --muted: #9db9ab;
 }
@@ -67,7 +65,6 @@
   border-radius: 3px;
 }
 
-/* Type scale: display only for headings/wordmark */
 .bl-ws .display {
   font-family: var(--display);
   font-weight: 800;
@@ -75,9 +72,6 @@
   line-height: 1.05;
 }
 
-/* ------------------------------------------------------------------ *
- * Top workspace bar — always deep spruce
- * ------------------------------------------------------------------ */
 .bl-ws .ws-top {
   display: flex;
   align-items: center;
@@ -107,7 +101,6 @@
   overflow: visible;
 }
 
-/* Buttons: pill, spruce border, leaf hover (matches landing .btn) */
 .bl-ws .btn-pill {
   display: inline-flex;
   align-items: center;
@@ -129,7 +122,6 @@
   color: #fff;
 }
 
-/* Resize handle */
 .bl-ws .resize-handle {
   width: 6px;
   background: var(--line);
@@ -140,9 +132,6 @@
   background: var(--leaf);
 }
 
-/* ------------------------------------------------------------------ *
- * Sidebar
- * ------------------------------------------------------------------ */
 .bl-ws .sidebar {
   background: var(--panel);
   display: flex;
@@ -203,9 +192,6 @@
   color: var(--muted);
 }
 
-/* ------------------------------------------------------------------ *
- * Motion: a single settle on load, none on scroll
- * ------------------------------------------------------------------ */
 @keyframes bl-ws-settle {
   from {
     opacity: 0;

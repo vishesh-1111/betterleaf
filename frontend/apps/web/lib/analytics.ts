@@ -12,6 +12,5 @@ export function track(event: string, properties?: Record<string, unknown>) {
   try {
     posthog.capture(event, properties);
   } catch {
-    // Analytics must never interfere with the app.
   }
 }

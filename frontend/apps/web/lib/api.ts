@@ -304,7 +304,6 @@ export async function getUploadStatus(
   );
 }
 
-/* ------------------------------------------------------------ tailoring */
 
 export type TailorStatus = "analysing" | "ready" | "drafting" | "failed";
 export type Coverage = "met" | "partial" | "not_met";

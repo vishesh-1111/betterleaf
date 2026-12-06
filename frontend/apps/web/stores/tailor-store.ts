@@ -87,7 +87,6 @@ export const useTailorStore = create<TailorState>()((set) => ({
     }),
 }));
 
-/* --------------------------------------------------------------- polling */
 
 const POLL_MS = 2000;
 const POLL_SLOW_MS = 4000;
@@ -201,7 +200,6 @@ export function ensureTailorRequest(id: string) {
   trackTailorRequest(id);
 }
 
-/* --------------------------------------------------------------- actions */
 
 /** Start a job from pasted text and show it on `fileId`'s Review tab. Throws
  * an `Error` with a readable message if the server refuses. */
@@ -213,7 +211,6 @@ async function fetchJobTitle(id: string, jobText: string) {
       jobTitles: { ...s.jobTitles, [id]: title },
     }));
   } catch {
-    // Non-critical; keep the first-line fallback.
   }
 }
 

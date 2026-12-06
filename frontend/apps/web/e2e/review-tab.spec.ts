@@ -113,7 +113,6 @@ async function mockApi(page: Page) {
     if (path === "tailor-requests/t1/") {
       polls.t1 = (polls.t1 ?? 0) + 1;
       if (!answered) {
-        // First poll: still working. Then the report.
         return json(
           route,
           polls.t1 === 1
@@ -184,7 +183,6 @@ test("paste a job, answer a gap, approve the bullet, land on the follow-up", asy
   await box.fill("Backend engineer\nWe use Kubernetes");
   await tailor.click();
 
-  // Running, then the finished report on the tailored resume.
   await expect(page.getByText("First tailored.tex").first()).toBeVisible({
     timeout: 15_000,
   });
@@ -197,7 +195,6 @@ test("paste a job, answer a gap, approve the bullet, land on the follow-up", asy
   ).toBeVisible();
   await expect(page.getByText("Have you used Kubernetes?")).toBeVisible();
 
-  // Nothing to draft until something is written.
   const draft = page.getByRole("button", { name: /^Draft bullets/ });
   await expect(draft).toBeDisabled();
   await page
@@ -206,7 +203,6 @@ test("paste a job, answer a gap, approve the bullet, land on the follow-up", asy
   await expect(draft).toBeEnabled();
   await draft.click();
 
-  // Proposed bullet appears, editable.
   const bullet = page.getByLabel("New bullet");
   await expect(bullet).toHaveValue("Deployed Django services on Kubernetes", {
     timeout: 15_000,
@@ -239,7 +235,6 @@ test("paste a job, answer a gap, approve the bullet, land on the follow-up", asy
     ],
   });
 
-  // The follow-up's resume shows up in the left list.
   await expect(page.getByText("Second tailored.tex").first()).toBeVisible({
     timeout: 15_000,
   });

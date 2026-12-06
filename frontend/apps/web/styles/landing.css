@@ -1,11 +1,9 @@
-/* Betterleaf landing page — self-contained, namespaced under .bl to avoid
- * colliding with the app's Tailwind design tokens. */
 .bl {
-  --spruce: #10281f; /* primary */
-  --leaf: #2e7d5b; /* secondary */
-  --chalk: #f2f4f0; /* page */
+  --spruce: #10281f;
+  --leaf: #2e7d5b;
+  --chalk: #f2f4f0;
   --paper: #ffffff;
-  --sun: #f2c14e; /* highlight: only for what the AI changed */
+  --sun: #f2c14e;
   --muted: #4e6158;
   --line: #d3dad2;
   --display: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
@@ -104,7 +102,6 @@
   border-color: var(--spruce);
 }
 
-/* nav */
 .bl header.top {
   position: sticky;
   top: 0;
@@ -155,7 +152,6 @@
   color: var(--spruce);
 }
 
-/* hero */
 .bl .hero {
   padding: 68px 0 96px;
 }
@@ -183,7 +179,6 @@
   color: var(--muted);
 }
 
-/* studio mockup */
 .bl .studio {
   margin-top: 60px;
   border: 1.5px solid var(--spruce);
@@ -393,7 +388,6 @@
   transition: background 0.6s;
 }
 
-/* sections */
 .bl section {
   padding: 104px 0;
 }
@@ -616,12 +610,8 @@
   color: var(--spruce);
 }
 
-/* upload dialog — shown while a resume PDF uploads and is parsed.
- * Same frame as the studio mock: 1.5px spruce border, hard offset shadow.
- * Everything that animates is visible by default and animates *from* zero
- * (`backwards` fill), so reduced-motion users get a complete static state. */
 .bl dialog.upload {
-  margin: auto; /* `.bl *` zeroes margins, which would un-centre the dialog */
+  margin: auto;
   width: min(600px, calc(100vw - 32px));
   max-width: none;
   padding: 0;
@@ -666,7 +656,6 @@ html:has(.bl dialog.upload[open]) {
   border-bottom: 1.5px solid var(--spruce);
 }
 
-/* left: LaTeX streaming past, edges faded */
 .bl .up-code {
   background: var(--spruce);
   color: #d9e6de;
@@ -689,7 +678,6 @@ html:has(.bl dialog.upload[open]) {
   white-space: pre;
 }
 
-/* right: the sheet that writes itself, one cascade top to bottom */
 .bl .up-right {
   background: var(--chalk);
   border-left: 1.5px solid var(--spruce);
@@ -752,8 +740,6 @@ html:has(.bl dialog.upload[open]) {
   --ink: 0.22;
 }
 
-/* ready: the cascade stops with the whole sheet written, and the sun sweeps
- * across what was just produced (the sun marks what the AI wrote). */
 .bl .up.done .up-bar {
   animation: none;
 }
@@ -822,7 +808,6 @@ html:has(.bl dialog.upload[open]) {
     opacity: 1;
   }
 }
-/* each bar fills, holds, then fades; the per-bar delay makes a rolling wave */
 @keyframes bl-ink {
   0% {
     transform: scaleX(0);
@@ -841,7 +826,6 @@ html:has(.bl dialog.upload[open]) {
     opacity: 0;
   }
 }
-/* two identical copies of the source, so -50% loops without a seam */
 @keyframes bl-stream {
   to {
     transform: translateY(-50%);

@@ -171,7 +171,6 @@ export function ReviewPanel({ fileId }: { fileId: string }) {
     requestId ? s.pollErrors[requestId] : undefined,
   );
   const [composing, setComposing] = useState(false);
-  // True while the user has gone back from the suggested bullets to the cards.
   const [editingAnswers, setEditingAnswers] = useState(false);
   const status = dto?.status;
 
@@ -181,7 +180,6 @@ export function ReviewPanel({ fileId }: { fileId: string }) {
     setEditingAnswers(false);
   }, [requestId]);
 
-  // A new draft run always lands on its suggestions.
   useEffect(() => {
     if (status === "drafting") setEditingAnswers(false);
   }, [status]);

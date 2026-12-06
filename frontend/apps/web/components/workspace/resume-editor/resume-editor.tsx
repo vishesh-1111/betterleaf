@@ -76,7 +76,6 @@ export function ResumeEditor({ fileId }: { fileId: string }) {
     openDraft(fileId);
   }, [fileId, openDraft]);
 
-  // Save whatever is pending when leaving the tab or the page.
   useEffect(() => {
     const flush = () => flushDraft(fileId);
     window.addEventListener("pagehide", flush);

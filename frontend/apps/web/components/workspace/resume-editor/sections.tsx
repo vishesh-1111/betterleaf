@@ -20,7 +20,6 @@ import {
   useEditor,
 } from "./primitives";
 
-/* ---------------------------------------------------------------- bullets */
 
 function focusBullet(id: string) {
   requestAnimationFrame(() => {
@@ -113,7 +112,6 @@ function BulletList({
   );
 }
 
-/* -------------------------------------------------------------- item rows */
 
 function ItemShell({
   handle,
@@ -141,7 +139,6 @@ function Empty({ children }: { children: ReactNode }) {
   return <p className="re-empty">{children}</p>;
 }
 
-/* --------------------------------------------------------------- sections */
 
 export function SummarySection({ data }: { data: ResumeData }) {
   const { edit } = useEditor();
@@ -398,7 +395,6 @@ export function AchievementsSection({ data }: { data: ResumeData }) {
   );
 }
 
-/* ----------------------------------------------------------------- skills */
 
 function splitSkills(value: string): string[] {
   return value
@@ -538,7 +534,6 @@ export function SkillsSection({ data }: { data: ResumeData }) {
   );
 }
 
-/* -------------------------------------------------------- add-item actions */
 
 export const ADD_ACTIONS: Record<
   string,

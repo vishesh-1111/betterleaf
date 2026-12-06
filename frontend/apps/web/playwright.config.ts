@@ -7,13 +7,10 @@ import { defineConfig, devices } from "@playwright/test";
  */
 export default defineConfig({
   testDir: "./e2e",
-  // The upload test waits on a real LLM parse via Celery, so allow it time.
   timeout: 150_000,
   retries: 0,
   reporter: [["list"], ["html", { open: "never" }]],
   use: {
-    // Keep `localhost` (not 127.0.0.1): the backend sets the `bl_session`
-    // cookie from localhost:8000 and CORS/CSRF are configured for it.
     baseURL: "http://localhost:3000",
     trace: "retain-on-failure",
   },

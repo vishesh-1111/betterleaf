@@ -7,8 +7,6 @@ import type { UploadPhase } from "@/hooks/use-pdf-upload";
 /** After this long in a busy phase, reassure the user instead of looking frozen. */
 const SLOW_AFTER_MS = 12_000;
 
-/* Decorative only: LaTeX streaming past while the real parse runs. It is all
- * structure and `…` placeholders, so nothing pretends to be the user's content. */
 const STREAM = [
   String.raw`\section{Experience}`,
   String.raw`\resumeSubheading`,
@@ -36,7 +34,6 @@ interface PaperRow {
   hl?: boolean;
 }
 
-/* The sheet that "writes itself": ink bars standing in for a resume. */
 const PAPER: PaperRow[] = [
   { kind: "name", w: 46, hl: true },
   { kind: "contact", w: 68 },
@@ -140,8 +137,6 @@ export function UploadDialog({
       aria-labelledby={titleId}
       aria-busy={busy}
       onCancel={(e) => {
-        // Esc: take over from the native close so React state stays the source
-        // of truth. Once the resume is ready there is nothing left to cancel.
         e.preventDefault();
         if (!done) onCancel();
       }}

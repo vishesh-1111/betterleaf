@@ -93,7 +93,6 @@ export function MiddlePane() {
     s.files.find((f) => f.id === s.activeFileId),
   );
   const [chosen, setChosen] = useState<Record<string, Tab>>({});
-  // How many AI proposals / gap questions are waiting on the user.
   const pending = useTailorStore((s) => {
     const file = activeFile;
     const id = requestIdForFile(s.viewing, file);
@@ -102,12 +101,10 @@ export function MiddlePane() {
     return dto.proposals?.length || dto.gap_questions?.length || 0;
   });
 
-  // Images (and anything that is not a resume) go straight to the old editor.
   if (!activeFile || activeFile.type !== "tex" || !activeFile.resumeId) {
     return <LatexEditor />;
   }
 
-  // A tailored resume opens on its report; an original one on the form.
   const tab: Tab =
     chosen[activeFile.id] ??
     (activeFile.tailorRequestId

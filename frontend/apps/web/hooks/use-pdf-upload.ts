@@ -12,10 +12,7 @@ export type UploadPhase =
 
 const POLL_MS = 1500;
 const POLL_MAX_MS = 3000;
-// Backend gives each attempt a 60s soft limit and retries; unknown task ids
-// report "queued" forever, so we must stop on our own.
 const TIMEOUT_MS = 120_000;
-// Consecutive transient fetch failures tolerated while polling.
 const MAX_NETWORK_ERRORS = 3;
 
 const GENERIC_ERROR = "Upload failed. Please try again.";
@@ -98,7 +95,6 @@ export function usePdfUpload({ onSuccess }: { onSuccess: () => void }) {
             }
           } catch (err) {
             if (isAbort(err)) return;
-            // 403/404 won't fix themselves; anything else gets a few retries.
             const terminal =
               err instanceof ApiError &&
               (err.status === 403 || err.status === 404);
