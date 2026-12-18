@@ -1,0 +1,305 @@
+/* Blog: extends the landing system (see DESIGN.md). Spruce ink, chalk stock,
+   1.5px borders, 18px cards, pill chips. No sun, no offset shadows. */
+
+.landing.blog ::selection {
+  background: var(--leaf);
+  color: var(--paper);
+}
+
+.landing.blog .blog-wrap {
+  max-width: 760px;
+  padding-top: 72px;
+  padding-bottom: 104px;
+}
+.landing.blog .blog-title {
+  font-size: clamp(2.2rem, 4.6vw, 3.4rem);
+  text-wrap: balance;
+  margin-bottom: 14px;
+}
+.landing.blog .blog-lede {
+  color: var(--muted);
+  margin-bottom: 48px;
+}
+
+/* Index */
+.landing.blog .post-list {
+  list-style: none;
+  display: grid;
+  gap: 18px;
+}
+.landing.blog .post-card {
+  display: block;
+  padding: 34px;
+  background: var(--paper);
+  border: 1.5px solid var(--spruce);
+  border-radius: 18px;
+  color: var(--spruce);
+  text-decoration: none;
+  transition: border-color 0.15s, background 0.15s;
+}
+.landing.blog .post-card:hover {
+  border-color: var(--leaf);
+}
+.landing.blog .post-card:hover h2 {
+  text-decoration: underline;
+  text-decoration-color: var(--leaf);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+.landing.blog .post-card time {
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+.landing.blog .post-card h2 {
+  font-size: 1.55rem;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  text-wrap: balance;
+  margin: 8px 0 12px;
+}
+.landing.blog .post-card p {
+  color: var(--muted);
+}
+
+/* Article prose */
+.landing.blog .prose > * + * {
+  margin-top: 1.15em;
+}
+.landing.blog .prose h2 {
+  font-size: 1.75rem;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  margin-top: 2.4em;
+  text-wrap: balance;
+}
+.landing.blog .prose h3 {
+  margin-top: 1.9em;
+}
+.landing.blog .prose h2 + *,
+.landing.blog .prose h3 + * {
+  margin-top: 0.7em;
+}
+.landing.blog .prose p,
+.landing.blog .prose li {
+  max-width: 68ch;
+}
+.landing.blog .prose a {
+  color: var(--spruce);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--leaf);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+.landing.blog .prose a:hover {
+  color: var(--leaf);
+}
+.landing.blog .prose ul,
+.landing.blog .prose ol {
+  padding-left: 1.5em;
+}
+.landing.blog .prose ul {
+  list-style: disc;
+}
+.landing.blog .prose ol {
+  list-style: decimal;
+}
+.landing.blog .prose li + li {
+  margin-top: 0.45em;
+}
+.landing.blog .prose li::marker {
+  color: var(--leaf);
+}
+/* Pull-quote: set in display type between hairlines, no side stripe. */
+.landing.blog .prose blockquote {
+  margin: 2em 0;
+  padding: 24px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  font: 700 1.4rem/1.3 var(--display);
+  letter-spacing: -0.015em;
+  color: var(--spruce);
+  text-wrap: balance;
+}
+.landing.blog .prose blockquote p {
+  max-width: none;
+}
+.landing.blog .prose code {
+  font-family: var(--code);
+  font-size: 0.88em;
+  background: rgba(46, 125, 91, 0.12);
+  padding: 0.12em 0.4em;
+  border-radius: 4px;
+}
+/* Code window: spruce fill, mint-tinted text, as in the studio mock. */
+.landing.blog .prose pre {
+  background: var(--spruce);
+  color: #d9e6de;
+  padding: 22px 26px;
+  border-radius: 18px;
+  overflow-x: auto;
+  font-size: 0.82rem;
+  line-height: 1.65;
+  tab-size: 2;
+}
+.landing.blog .prose pre code {
+  background: none;
+  padding: 0;
+  font-size: inherit;
+  color: inherit;
+}
+.landing.blog .prose pre::-webkit-scrollbar {
+  height: 8px;
+}
+.landing.blog .prose pre::-webkit-scrollbar-thumb {
+  background: #35574a;
+  border-radius: 999px;
+}
+
+@media (max-width: 520px) {
+  .landing.blog .blog-wrap {
+    padding-top: 48px;
+    padding-bottom: 72px;
+  }
+  .landing.blog .post-card {
+    padding: 24px;
+  }
+  .landing.blog .prose blockquote {
+    font-size: 1.2rem;
+  }
+}
+
+/* Post footer: CTA and further reading */
+.landing.blog .post-cta {
+  margin-top: 64px;
+  padding: 34px;
+  background: var(--paper);
+  border: 1.5px solid var(--spruce);
+  border-radius: 18px;
+}
+.landing.blog .post-cta h2 {
+  font-size: 1.55rem;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  text-wrap: balance;
+  margin-bottom: 10px;
+}
+.landing.blog .post-cta p {
+  color: var(--muted);
+  margin-bottom: 24px;
+}
+.landing.blog .keep-reading {
+  margin-top: 56px;
+}
+.landing.blog .keep-reading h2 {
+  font-size: 1.3rem;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  margin-bottom: 14px;
+}
+.landing.blog .keep-reading ul {
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+.landing.blog .keep-reading a {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+  font-weight: 600;
+  text-decoration: none;
+}
+.landing.blog .keep-reading a:hover {
+  color: var(--leaf);
+}
+.landing.blog .keep-reading time {
+  flex: none;
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-weight: 400;
+}
+
+/* Post header: large masthead with a ruled meta strip */
+.landing.blog .post-article {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 56px 28px 104px;
+}
+.landing.blog .post-back {
+  display: inline-block;
+  margin-bottom: 40px;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 0.93rem;
+  text-decoration: none;
+}
+.landing.blog .post-back:hover {
+  color: var(--spruce);
+}
+.landing.blog .post-title {
+  font-size: clamp(2.6rem, 5.6vw, 4.6rem);
+  line-height: 1.02;
+  max-width: 22ch;
+  text-wrap: balance;
+}
+.landing.blog .post-dek {
+  margin-top: 24px;
+  max-width: 44ch;
+  font-size: 1.35rem;
+  line-height: 1.4;
+  color: var(--muted);
+}
+.landing.blog .post-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 28px;
+  margin-top: 40px;
+  padding: 16px 0;
+  border-top: 1.5px solid var(--spruce);
+  border-bottom: 1.5px solid var(--spruce);
+  font-size: 0.93rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+.landing.blog .post-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+  list-style: none;
+}
+.landing.blog .post-tags li {
+  padding: 5px 12px;
+  border: 1.5px solid var(--spruce);
+  border-radius: 999px;
+  color: var(--spruce);
+  font-weight: 600;
+  font-size: 0.8rem;
+  line-height: 1;
+}
+.landing.blog .post-body {
+  max-width: 700px;
+  margin-top: 56px;
+}
+.landing.blog .post-body .prose > p:first-child {
+  font-size: 1.3rem;
+  line-height: 1.5;
+  max-width: 56ch;
+}
+.landing.blog .post-after {
+  max-width: 700px;
+}
+@media (max-width: 640px) {
+  .landing.blog .post-article {
+    padding-top: 36px;
+  }
+  .landing.blog .post-tags {
+    margin-left: 0;
+  }
+  .landing.blog .post-dek {
+    font-size: 1.15rem;
+  }
+}
