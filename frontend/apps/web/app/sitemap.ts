@@ -12,6 +12,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.7,
       lastModified: posts[0]?.date,
     },
+    {
+      url: `${SITE_URL}/jakes-resume-template`,
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
+    },
     ...posts.map((post) => ({
       url: `${SITE_URL}/blog/${post.slug}`,
       changeFrequency: "monthly" as const,

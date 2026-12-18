@@ -132,6 +132,11 @@
   background: var(--leaf);
 }
 
+.workspace [data-panel-group-direction="vertical"] > .resize-handle {
+  width: auto;
+  height: 6px;
+}
+
 .workspace .sidebar {
   background: var(--panel);
   display: flex;

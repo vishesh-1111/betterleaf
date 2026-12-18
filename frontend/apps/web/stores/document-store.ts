@@ -21,6 +21,9 @@ export interface ProjectFile {
   content?: string;
   dataUrl?: string;
   resumeId?: string;
+  /** Never saved to the server (public sandbox): skips autosave and compiles
+   * through the stateless preview endpoint. */
+  ephemeral?: boolean;
   /** The tailor job this resume came from; null for an original resume. */
   tailorRequestId?: string | null;
   /** First tailor request on the job; groups a job's versions together. */
@@ -156,7 +159,7 @@ async function saveDraft(id: string) {
 }
 
 function scheduleSave(file: ProjectFile) {
-  if (file.type !== "tex") return;
+  if (file.type !== "tex" || file.ephemeral) return;
   clearTimeout(pendingSave[file.id]);
   const timer = window.setTimeout(() => {
     const state = useDocumentStore.getState();

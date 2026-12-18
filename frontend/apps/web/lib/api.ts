@@ -178,6 +178,20 @@ export async function compileResume(resumeId: string): Promise<CompilationDto> {
   });
 }
 
+export type CompilePreviewDto = Pick<
+  CompilationDto,
+  "exit_status" | "log" | "pdf_base64"
+>;
+
+/** Compile LaTeX without a workspace: nothing is saved server-side. For
+ * public, signed-out surfaces like the blog's template editor. */
+export async function compilePreview(tex: string): Promise<CompilePreviewDto> {
+  return request<CompilePreviewDto>("compile-preview/", {
+    method: "POST",
+    body: JSON.stringify({ tex }),
+  });
+}
+
 export interface AutofitResult {
   /** False when even the tightest layout overflows the page limit. */
   fits: boolean;
@@ -304,7 +318,6 @@ export async function getUploadStatus(
     { signal },
   );
 }
-
 
 export type TailorStatus = "analysing" | "ready" | "drafting" | "failed";
 export type Coverage = "met" | "partial" | "not_met";

@@ -1,5 +1,38 @@
-import { compileResume, createResume, patchResume } from "@/lib/api";
+import {
+  compilePreview,
+  compileResume,
+  createResume,
+  patchResume,
+} from "@/lib/api";
 import { useDocumentStore } from "@/stores/document-store";
+
+/** Save the file to the server if needed, then compile the saved copy. */
+async function compileSaved(
+  fileId: string,
+  resumeId: string | undefined,
+  name: string,
+  content: string,
+  savedTex: string | undefined,
+) {
+  let id = resumeId;
+  if (id) {
+    if (content !== savedTex) {
+      await patchResume(id, { main_tex: content });
+      useDocumentStore.setState((s) => ({
+        files: s.files.map((f) =>
+          f.id === fileId ? { ...f, savedTex: content } : f,
+        ),
+      }));
+    }
+  } else {
+    const resume = await createResume(name, content);
+    id = resume.id;
+    useDocumentStore.setState((s) => ({
+      files: s.files.map((f) => (f.id === fileId ? { ...f, resumeId: id } : f)),
+    }));
+  }
+  return compileResume(id);
+}
 
 /**
  * Compile the active .tex file through the Django backend
@@ -15,25 +48,15 @@ export async function compileLatex(): Promise<Uint8Array> {
   if (!file) throw new Error("No .tex file to compile");
 
   const content = file.content ?? "";
-  let resumeId = file.resumeId;
-  if (resumeId) {
-    if (content !== file.savedTex) {
-      await patchResume(resumeId, { main_tex: content });
-      useDocumentStore.setState((s) => ({
-        files: s.files.map((f) =>
-          f.id === file.id ? { ...f, savedTex: content } : f,
-        ),
-      }));
-    }
-  } else {
-    const resume = await createResume(file.name, content);
-    resumeId = resume.id;
-    useDocumentStore.setState((s) => ({
-      files: s.files.map((f) => (f.id === file.id ? { ...f, resumeId } : f)),
-    }));
-  }
-
-  const compilation = await compileResume(resumeId);
+  const compilation = file.ephemeral
+    ? await compilePreview(content)
+    : await compileSaved(
+        file.id,
+        file.resumeId,
+        file.name,
+        content,
+        file.savedTex,
+      );
 
   const log = compilation.log ?? "";
   const errorLines = log
