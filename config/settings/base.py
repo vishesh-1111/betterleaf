@@ -382,6 +382,7 @@ REST_FRAMEWORK = {
         "title_user": env("TITLE_RATE_USER", default="120/day"),
         "title_guest": env("TITLE_RATE_GUEST", default="30/day"),
         "title_anon": env("TITLE_RATE_ANON", default="15/day"),
+        "compile_preview": env("COMPILE_PREVIEW_RATE", default="60/hour"),
     },
     # Proxies in front of Django, so the client IP is read from the right
     # X-Forwarded-For entry. None trusts the whole header, which is spoofable.

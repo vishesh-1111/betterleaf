@@ -179,6 +179,18 @@ class TailorRequestCreateSerializer(serializers.Serializer):
     job_text = serializers.CharField(trim_whitespace=True)
 
 
+class CompilePreviewRequestSerializer(serializers.Serializer):
+    # A one-page resume is ~6 KB; this leaves room without letting anonymous
+    # callers push huge documents at the compiler.
+    tex = serializers.CharField(max_length=100_000, trim_whitespace=False)
+
+    def validate_tex(self, value):
+        if not value.strip():
+            message = "Document has no content."
+            raise serializers.ValidationError(message)
+        return value
+
+
 class JobTitleRequestSerializer(serializers.Serializer):
     job_text = serializers.CharField(trim_whitespace=True)
 

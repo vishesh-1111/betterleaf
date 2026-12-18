@@ -30,6 +30,7 @@ from betterleaf.resumes.models import TailorRequest
 from betterleaf.resumes.permissions import HasWorkspace
 from betterleaf.resumes.serializers import CompilationListSerializer
 from betterleaf.resumes.serializers import CompilationSerializer
+from betterleaf.resumes.serializers import CompilePreviewRequestSerializer
 from betterleaf.resumes.serializers import ConfirmSerializer
 from betterleaf.resumes.serializers import GapAnswersSerializer
 from betterleaf.resumes.serializers import JobTitleRequestSerializer
@@ -40,6 +41,7 @@ from betterleaf.resumes.serializers import TailorRequestCreateSerializer
 from betterleaf.resumes.serializers import TailorRequestSerializer
 from betterleaf.resumes.serializers import TemplateSerializer
 from betterleaf.resumes.services.compiler import LatexCompileError
+from betterleaf.resumes.services.compiler import compile_latex
 from betterleaf.resumes.services.compiler import run_compilation
 from betterleaf.resumes.services.fit import fit_resume
 from betterleaf.resumes.services.job_title import summarise_job_title
@@ -52,6 +54,7 @@ from betterleaf.resumes.services.tailor.gap_answers import validate_answers
 from betterleaf.resumes.services.tailor.master_update import MasterUpdateError
 from betterleaf.resumes.services.tailor.master_update import apply_proposals
 from betterleaf.resumes.throttles import LLM_THROTTLES
+from betterleaf.resumes.throttles import CompilePreviewThrottle
 from betterleaf.resumes.throttles import TITLE_THROTTLES
 from betterleaf.resumes.tasks import analyse_job
 from betterleaf.resumes.tasks import draft_gap_proposals
@@ -247,6 +250,38 @@ class TemplateListView(APIView):
 
     def get(self, request):
         return Response(TemplateSerializer(TEMPLATE_CATALOG.values(), many=True).data)
+
+
+class CompilePreviewView(APIView):
+    """Compile a LaTeX document and return the PDF, persisting nothing.
+
+    For the public template editor on the blog: no workspace, cookie, resume or
+    ``Compilation`` row is created. Session auth is off, so there is no CSRF
+    check and a signed-in visitor is treated like anyone else. Abuse is bounded
+    by the document size cap and a per-IP throttle.
+    """
+
+    authentication_classes = []
+    permission_classes = [AllowAny]
+    throttle_classes = [CompilePreviewThrottle]
+
+    def post(self, request):
+        body = CompilePreviewRequestSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        try:
+            exit_status, log, pdf = compile_latex(body.validated_data["tex"])
+        except LatexCompileError:
+            return Response(
+                {"detail": "Compiler unavailable."},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+        return Response(
+            {
+                "exit_status": exit_status,
+                "log": log,
+                "pdf_base64": base64.b64encode(pdf).decode("ascii") if pdf else "",
+            },
+        )
 
 
 class JobTitleView(APIView):

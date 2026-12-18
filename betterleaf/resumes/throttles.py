@@ -51,3 +51,19 @@ LLM_THROTTLES = tier_throttles("llm")
 # The job-title call is tiny and fires beside every tailoring request, so it
 # gets its own, looser budget instead of eating the one above.
 TITLE_THROTTLES = tier_throttles("title")
+
+
+class CompilePreviewThrottle(SimpleRateThrottle):
+    """Stateless, unauthenticated compiles (the blog's live template editor).
+
+    Keyed by IP only: there is no workspace or login to key on, and a signed-in
+    visitor must not get a bigger budget for the same unauthenticated call.
+    """
+
+    scope = "compile_preview"
+
+    def get_cache_key(self, request, view):
+        return self.cache_format % {
+            "scope": self.scope,
+            "ident": BaseThrottle().get_ident(request),
+        }
