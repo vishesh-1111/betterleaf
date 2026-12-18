@@ -129,7 +129,10 @@ export default async function BlogPost({
         </header>
         <div className="post-body">
           <div className="prose">
-            <MDXRemote source={post.content} />
+            <MDXRemote
+              source={post.content}
+              components={{ UploadButton }}
+            />
           </div>
         </div>
         <div className="post-after">
