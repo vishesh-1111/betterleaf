@@ -1,12 +1,13 @@
 import { UploadProvider } from "@/components/landing/upload";
-import { FAQ_ITEMS, Faq } from "@/components/landing/sections/faq";
+import { Audience } from "@/components/landing/sections/audience";
+import { Benefits } from "@/components/landing/sections/benefits";
+import { Demo } from "@/components/landing/sections/demo";
 import { FinalCta } from "@/components/landing/sections/final-cta";
 import { Footer } from "@/components/landing/sections/footer";
 import { Header } from "@/components/landing/sections/header";
 import { Hero } from "@/components/landing/sections/hero";
-import { HowItWorks } from "@/components/landing/sections/how-it-works";
-import { Pricing } from "@/components/landing/sections/pricing";
-import { Problems } from "@/components/landing/sections/problems";
+import { Watch } from "@/components/landing/sections/watch";
+import { Why } from "@/components/landing/sections/why";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import "@/styles/landing.css";
 
@@ -28,14 +29,6 @@ const jsonLd = {
       operatingSystem: "Web",
       offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
     },
-    {
-      "@type": "FAQPage",
-      mainEntity: FAQ_ITEMS.map((item) => ({
-        "@type": "Question",
-        name: item.q,
-        acceptedAnswer: { "@type": "Answer", text: item.a },
-      })),
-    },
   ],
 };
 
@@ -51,10 +44,11 @@ export default function Home() {
         <Header />
         <main id="top">
           <Hero />
-          <Problems />
-          <HowItWorks />
-          <Pricing />
-          <Faq />
+          <Watch />
+          <Demo />
+          <Why />
+          <Audience />
+          <Benefits />
           <FinalCta />
         </main>
         <Footer />

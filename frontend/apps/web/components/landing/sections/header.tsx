@@ -13,13 +13,12 @@ export function Header() {
           </span>
         </Link>
         <ul>
-          <li><a href="/#problems">Why Betterleaf</a></li>
-          <li><a href="/#how">How it works</a></li>
-          <li><a href="/#pricing">Pricing</a></li>
-          <li><a href="/#faq">FAQ</a></li>
-          <li><Link href="/blog">Blogs</Link></li>
+          <li><a href="/#watch">Demo</a></li>
+          <li><a href="/#why">Why</a></li>
+          <li><a href="/#who">Who it&apos;s for</a></li>
+          <li><Link href="/blog">Blog</Link></li>
         </ul>
-        <UploadButton small>Upload your resume</UploadButton>
+        <UploadButton small>Upload my resume</UploadButton>
       </div>
     </header>
   );

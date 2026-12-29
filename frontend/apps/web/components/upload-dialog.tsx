@@ -1,29 +1,10 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { LaTeXLine } from "@/components/latex-line";
 import type { UploadPhase } from "@/hooks/use-pdf-upload";
 
 /** After this long in a busy phase, reassure the user instead of looking frozen. */
 const SLOW_AFTER_MS = 12_000;
-
-const STREAM = [
-  String.raw`\section{Experience}`,
-  String.raw`\resumeSubheading`,
-  "  {…}{…}",
-  "  {…}{…}",
-  String.raw`\resumeItemListStart`,
-  String.raw`  \resumeItem{…}`,
-  String.raw`  \resumeItem{…}`,
-  String.raw`  \resumeItem{…}`,
-  String.raw`\resumeItemListEnd`,
-  String.raw`\section{Education}`,
-  String.raw`\resumeSubheading`,
-  "  {…}{…}",
-  String.raw`\section{Projects}`,
-  String.raw`\resumeProjectHeading`,
-  String.raw`\section{Technical Skills}`,
-];
 
 type RowKind = "name" | "contact" | "head" | "row" | "line";
 interface PaperRow {
@@ -121,7 +102,7 @@ export function UploadDialog({
     title = "Reading your resume";
     caption = slow
       ? "Still working. Longer resumes take a bit more time."
-      : "Turning your PDF into editable LaTeX. This usually takes a few seconds.";
+      : "Reading your experience. This usually takes a few seconds.";
   } else if (done) {
     title = "Your resume is ready";
     caption = "Opening your workspace…";
@@ -142,7 +123,7 @@ export function UploadDialog({
       }}
     >
       {open && (
-        <div className={`up${done ? "done" : ""}`}>
+        <div className={`up${done ? " done" : ""}`}>
           <div className="up-head">
             <h2 id={titleId}>{title}</h2>
             <p role="status" aria-live="polite">
@@ -152,19 +133,6 @@ export function UploadDialog({
 
           {phase !== "failed" && (
             <div className="up-stage" aria-hidden="true">
-              <div className="up-code">
-                <div className="up-window">
-                  <div className="up-track">
-                    {[0, 1].map((copy) =>
-                      STREAM.map((text, i) => (
-                        <div className="up-ln" key={`${copy}-${i}`}>
-                          <LaTeXLine text={text} />
-                        </div>
-                      )),
-                    )}
-                  </div>
-                </div>
-              </div>
               <div className="up-right">
                 <div className="up-paper">
                   {PAPER.map((row, i) => (
